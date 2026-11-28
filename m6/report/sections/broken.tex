@@ -1,190 +1,108 @@
-\section{What stopped working after sharding, and how we would fix it in production}\label{sec:broken}
+\section{What stopped working after sharding, and how we fixed it}\label{sec:broken}
 
-The ten steps moved every \emph{write} to the owner's shard, and every per-user read (my session, my feed,
-my posts, one post) is still a one-shard query. Every read that is \emph{not} keyed by one owner now has no
-single database that can answer it. Table~\ref{tab:broken} lists each such function in the current code
-(\texttt{app/} is the unsharded M1--M5 app, \texttt{app\_sharded/} is the M6 API), why it broke, and the fix.
-The common fix for the read side is a \textbf{scatter-gather layer} (Section~\ref{sec:sg}). The write-side
-gaps need an outbox and a reconciler (Section~\ref{sec:outbox}). Section~\ref{sec:rollout} describes how we
-would ship these fixes on a live system without downtime.
-
-\paragraph{Implementation status (28 November 2026).} All fixes in Table~\ref{tab:broken} are implemented in
-\texttt{app\_sharded/} (\texttt{scatter.py}, \texttt{outbox.py}, \texttt{main.py}, \texttt{static/}) with an
-additive, versioned migration (\texttt{m6/sql/fix\_shard.sql} on every shard, \texttt{m6/sql/fix\_directory.sql}
-on shard\_0, applied by \texttt{shardctl.py migrate}). They are tested on two local PostgreSQL~17 shards by
-\texttt{tests/test\_sharded.py} (12 integration tests: exact cross-shard search pages, summed totals and facets,
-author pruning, partial results with one shard down, people search past page 1, global feed with cursor,
-edits visible in feeds, legacy post ids, outbox recovery after a failed second write, reconciler, statement
-timeout, comments) and are \textbf{deployed on the two Supabase shards}, where the extended \texttt{m6/smoke\_test.py}
-passes 24/24 through the transaction pooler (\texttt{m6/results/smoke-S2-fixes.json}). Read latencies on
-Supabase are in Section~\ref{sec:readlat}. The grading feedback also asked for comments: they are stored
-with the post on the author's shard (like likes), so a post's conversation and its count are one-shard reads, the
-commenter's name is copied in, and only the comment's writer can delete it. The write load tests in Section~\ref{sec:results} were measured
-before these changes; the outbox adds one row and one status update per publish that has remote followers.
+Sharding moved every write to its owner's shard, and every per-user read (my session, my feed, my posts, one post) is
+still one shard. Every read that is \emph{not} keyed by one owner lost the single database that could answer it.
+Table~\ref{tab:broken} lists each function that broke and its fix. All fixes are implemented in \texttt{app\_sharded/},
+deployed on both Supabase shards with an additive migration (\texttt{shardctl.py migrate}), tested by
+\texttt{tests/test\_sharded.py} on two local PostgreSQL databases and by the end-to-end check on Supabase (24/24,
+\texttt{m6/results/smoke-S2-fixes.json}).
 
 \begin{table}[H]\centering\scriptsize
-\caption{Functions that are broken or degraded after sharding.}\label{tab:broken}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\caption{Functions broken or degraded after sharding, and the fix.}\label{tab:broken}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Function} & \textbf{What is wrong after sharding} & \textbf{Fix} \\
+\textbf{Function} & \textbf{What went wrong} & \textbf{Fix} \\
 \midrule
-\textbf{Post full-text search} (M5, \texttt{/api/search}) &
-  \texttt{search.post\_search} is a materialized view on shard\_0 over \texttt{public.posts}. Posts written through the
-  sharded API go to \texttt{m6.posts} on two databases, so search never sees them. Even if the view were rebuilt
-  over \texttt{m6.posts}, a search function installed on one shard would drop about half of all posts. Results,
-  \texttt{total} and hashtag facets are all wrong. &
-  Install the same search function on \emph{every} shard over its local \texttt{m6.posts} (it already has a
-  stored \texttt{tsvector} and a GIN index). Scatter the query to all shards and gather top-$k$ by
-  (rank, \texttt{created\_at}, \texttt{id}); \texttt{total} and facet counts are summed across shards
-  (Section~\ref{sec:sg}). \\
-\textbf{People search} (\texttt{/api/users?q=}) &
-  Users are split by id hash. The directory on shard\_0 holds only email $\to$ id, with no display name, so
-  a name search on one database misses everyone who lives on the other one. The 50-row cap also hides
-  whether rows were omitted. &
-  Make the directory a \emph{global secondary index}: add \texttt{display\_name} and a trigram/\texttt{tsvector}
-  index to \texttt{m6.user\_directory}, written with the user row and updated on rename through the outbox.
-  The search is then one query on one database, with \texttt{total} and pages. (Scatter-gather also works, but people
-  search runs on every keystroke, and one indexed table is cheaper than $N$ queries.) \\
-\textbf{Global ``newest posts'' feed} (\texttt{GET /api/messages}) &
-  The sharded API has only the per-follower \texttt{feed\_items}. No route returns all campus posts, and
-  ``\texttt{ORDER BY created\_at DESC LIMIT 100}'' on one shard returns only that shard's posts. &
-  Scatter-gather: ask every shard for its newest $k$ after a cursor, merge by (\texttt{created\_at}, \texttt{id}),
-  return the first $k$ and a keyset cursor. \texttt{total} is the sum of per-shard counts, not the length of one page. \\
-\textbf{Like count and ``liked by me'' in lists} &
-  \texttt{feed\_items} stores only a preview. Likes live on the \emph{author's} shard, so a feed page with authors on
-  both shards needs counts from both databases. &
-  Group the page's post ids by author shard and run one batched query per shard
-  (\texttt{count(*)} and \texttt{EXISTS} per post), in parallel. This is a keyed multi-get, the cheap form of scatter-gather. \\
-\textbf{Like a post} (old UI) &
-  The sharded route needs the post's \texttt{author\_id} to find the shard. The old page sends only the post id. &
-  New post ids are UUIDv8 whose first byte is the author's bucket, so the id alone routes; an older (v4) id is looked up on every shard in parallel. \\
-\textbf{Edit a post} &
-  The post row is updated on the author's shard. Feed copies on the other shard, and any search copy, keep the old text. &
-  Use \texttt{feed\_items} only for the order of post ids; the feed fetches the current body, like count and
-  ``liked by me'' from each author's shard at read time (one batched query per shard). The copy's preview is
-  shown only if the author's shard does not answer. \\
-\textbf{Follow / publish fan-out} &
-  The second write (followers row, remote feed copies) is retried three times and then lost. A failed retry leaves
-  a follow edge on one side only, or a follower who never sees a post. &
-  Transactional outbox and an idempotent background reconciler (Section~\ref{sec:outbox}). \\
-\textbf{Friend list, names of people I follow} &
-  \texttt{following} is on my shard, but the followees' display names are on their shards. &
-  Keyed multi-get by shard, as for like counts, or read names from the global directory. \\
-\textbf{Admin totals, analytics} &
-  ``How many users/posts'' on one database is about half the true number. &
-  Sum per-shard counts, or ship rows to a separate analytics store with CDC. \\
-\textbf{Unsharded web page} &
-  \texttt{app/static} is still a client of the single-database API; nothing in the UI calls \texttt{app\_sharded}. &
-  Point the page at one API that contains the router; keep author-only edits and a session for every read. \\
+\textbf{Post search} (M5) &
+  The M5 index was a view on shard\_0 over the old table; sharded posts live in two databases, so search missed them.
+  An index on one shard would miss half the posts; results, totals and facets were all wrong. &
+  The same search function on every shard over its local posts; \textbf{scatter-gather}: each shard's top-$k$,
+  merged by (rank, time, id); totals and facet counts summed (Section~\ref{sec:sg}). \\
+\textbf{People search} &
+  Users are split by hash; a name search on one database misses the users of the other. &
+  The directory on shard\_0 becomes a global index (display name, trigram index): one query, with pages and a total. \\
+\textbf{Campus feed} (newest posts) &
+  No route returned all posts; ``newest 100'' on one shard returns only that shard's posts. &
+  Scatter-gather: newest $k$ per shard after a cursor, merged by (\texttt{created\_at}, \texttt{id}); total = sum of counts. \\
+\textbf{Like counts, ``liked by me''} in lists &
+  Likes live on each author's shard; a page with authors on both shards needs both. &
+  One batched query per author shard, in parallel; counts come back with the post. \\
+\textbf{Edits in feeds} & The edit changes the post; the feed copies on other shards kept the old text. &
+  Feed copies keep only the order; the body is read from the author's shard. \\
+\textbf{Like by post id} & The like needed the author's id to find the shard. &
+  New post ids carry the author's bucket; older ids are looked up on all shards. \\
+\textbf{Follow, publish fan-out} &
+  The second write (other side of a follow, remote feed copies) was lost after three failed retries. &
+  Transactional outbox and reconciler (Section~\ref{sec:outbox}). \\
+\textbf{Totals} & ``How many posts'' on one database is about half the truth. & Sum the per-shard counts. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{The scatter-gather layer for search and global lists}\label{sec:sg}
+\subsection{The scatter-gather layer}\label{sec:sg}
+All cross-owner reads go through one module (\texttt{app\_sharded/scatter.py}) instead of each endpoint inventing its own:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{Parallel, with a timeout.} Every shard is asked at the same time, each query with a statement timeout.
+\item \textbf{Exact pages.} For page $p$ of size $n$ each shard returns its best $p\cdot n$ rows; the global top $p\cdot n$ is
+      in their union, so the merged page is exact. Postgres \texttt{ts\_rank} uses only the document and the query (no
+      corpus statistics), so ranks from different shards can be compared directly.
+\item \textbf{Totals and facets} are summed across shards; facet counts are marked approximate if a shard truncated its list.
+\item \textbf{Shard pruning.} A search filtered by author asks only the author's shard.
+\item \textbf{Partial, not failed.} If a shard does not answer, the page shows the other shard's results with
+      \texttt{partial: true} and the UI says results may be missing.
+\end{itemize}
+If search load or the number of shards grows, every search still costs one query per shard on databases that were split
+to absorb writes; the next step is a separate search index fed from all shards by change-data-capture.
 
-All the reads in Table~\ref{tab:broken} that are not keyed by one owner have the same shape: run the same query
-on every shard, then merge. We would put that in one module next to the router, so that each endpoint does not
-reinvent it:
+\subsection{Cross-shard writes: outbox and reconciler}\label{sec:outbox}
+The first write of a cross-shard operation (a publish, a follow) also inserts an \texttt{outbox} row in the same local
+transaction. The API delivers it right away; if that fails or the API crashes, a background worker retries it, and every
+delivery is idempotent. A reconciler (\texttt{shardctl.py reconcile}) repairs follow edges that exist on one side only. No
+transaction spans two databases.
 
-\begin{lstlisting}[language=Python]
-async def scatter_gather(sql, params, k, order_key, timeout=0.8):
-    tasks = {s: asyncio.create_task(run(s, sql, params | {"lim": k})) for s in router.shards_for(params)}
-    done, pending = await asyncio.wait(tasks.values(), timeout=timeout)
-    for t in pending: t.cancel()                       # a slow shard must not stall the page
-    rows   = [r for t in done if not t.exception() for r in t.result().rows]
-    total  = sum(t.result().total for t in done if not t.exception())
-    page   = heapq.nsmallest(k, rows, key=order_key)   # k-way merge of per-shard top-k
-    return Page(rows=page, total=total, partial=len(done) < len(tasks), cursor=last_key(page))
-\end{lstlisting}
-
-\paragraph{Post search.}
-\begin{enumerate}[nosep,leftmargin=1.4em]
-\item \emph{Same function on every shard.} \texttt{search.search\_posts()} is rewritten over the local \texttt{m6.posts}
-      and installed by the same migration on all shards, so no shard can be missing it. The author's display name
-      (weight B in M5) is copied into the post row at publish time; it is on the same shard, because posts live with their author.
-\item \emph{Top-$k$ per shard.} For page $p$ of size $n$, each shard returns at most its best $k = p\cdot n$ rows
-      with \texttt{count(*) over ()} as its local total. The merge sorts by (\texttt{rank} desc, \texttt{created\_at} desc, \texttt{id} desc)
-      and keeps rows $(p-1)n+1 \ldots pn$. This is exact: the global top $pn$ is contained in the union of the
-      per-shard top $pn$.
-\item \emph{Ranks are comparable across shards.} Postgres \texttt{ts\_rank} scores a document using only that document
-      and the query; it does not use corpus-wide statistics (unlike BM25/IDF in Elasticsearch, where per-shard scores
-      drift and need a ``DFS'' pre-pass). So merging by rank gives the same order as one database would.
-\item \emph{Totals and facets.} \texttt{total} = $\sum$ shard totals. Hashtag facets: each shard returns its counts for the
-      top 50 tags, the layer sums by tag and keeps the top 8. A tag that is just below the cut on every shard can be
-      under-counted, so the UI labels facet counts as approximate, or the layer fetches exact counts for the 8 winners in a second round.
-\item \emph{Shard pruning.} A search filtered by author goes to the author's shard only. Unfiltered searches go to all shards.
-\item \emph{Deep pages.} The cost of page $p$ is $N\cdot p\cdot n$ rows. M5 already caps pages at 50. For the ``newest''
-      sort we use a keyset cursor (\texttt{created\_at}, \texttt{id}), which makes every page cost $N\cdot n$.
-\end{enumerate}
-
-\paragraph{Latency and failure.} A scatter-gather request is as slow as its \emph{slowest} shard, and it fails if any shard
-fails. With two shards in one region this adds little; as $N$ grows, the tail grows. In production we would
-(a)~run the per-shard queries in parallel on separate pools, (b)~give each a timeout below the endpoint's
-budget and return \texttt{partial: true} with the results from the shards that answered (the UI says ``some results may be
-missing'') instead of an error, (c)~put a circuit breaker per shard so a sick shard is skipped quickly, and
-(d)~cache the first page of popular queries for a few seconds. Metrics are recorded per shard, because the
-endpoint's p99 alone hides which shard is slow.
-
-\paragraph{When to stop scatter-gathering.} If search traffic or shard count grows, every search still costs
-$N$ queries and adds load to databases that were split to absorb \emph{writes}. The next step is a separate search
-index (OpenSearch, or a dedicated Postgres search replica) fed from every shard by change-data-capture or the outbox.
-It answers each query in one place and keeps search load off the shards, at the cost of a few seconds of indexing lag
-and another system to operate. For Campus Pulse at class scale, scatter-gather over two shards is enough.
-
-\subsection{Write-side gaps: outbox and reconciler}\label{sec:outbox}
-The cross-shard writes (follow edge, remote feed copies, edits to copies, directory rename) are currently a second
-network call with three retries. In production a crash between the two writes must not lose the second one. The first
-transaction on the owner's shard also inserts an \texttt{outbox} row describing the second write. A worker per shard reads
-the outbox, applies the write on the target shard with an idempotent statement (\texttt{ON CONFLICT DO NOTHING/UPDATE}),
-and marks the row done. A nightly reconciler compares \texttt{following} with \texttt{followers} across shards and repairs
-one-sided edges. This keeps each transaction on one database (no 2PC) and makes the copies eventually consistent,
-which the feed already accepts.
-
-\subsection{Measured on Supabase: what the new read paths cost}\label{sec:readlat}
-After the migration we added 3{,}000 posts by the 400 seeded users (with fan-out to their 40 followers; 1{,}368 posts on
-shard\_0, 1{,}635 on shard\_1) and measured each read path through the API with \texttt{m6/read\_paths.py}: closed loop,
-distinct users, 20~s per stage after 3~s warm-up, same lab server and two API workers as Section~\ref{sec:method}
-(Table~\ref{tab:reads}). Every request succeeded and none was partial.
+\subsection{Measured on Supabase}\label{sec:readlat}
+With 3{,}000 posts added (\texttt{m6/read\_paths.py}, closed loop, 20~s per stage, two API workers):
 
 \begin{table}[H]\centering\scriptsize
-\caption{Read paths on the two Supabase shards (p50 in ms, successful requests/s). Grey rows: the first version of the
-scatter layer, which used four round trips per shard.}\label{tab:reads}
+\caption{Read paths on the two Supabase shards: p50 latency (ms) and successful requests/s. Grey rows: our first version,
+which used four round trips per shard query.}\label{tab:reads}
 \tabinput{tables/reads.tex}
 \end{table}
-
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item \textbf{A scatter costs the slowest shard, not the sum.} At 1 and 8 clients the global feed (79~ms) and post search
-      (83~ms) are 3--7~ms slower than a one-shard read (76--77~ms, one 75~ms round trip): both shards are asked in
-      parallel and the page waits for the slower one. With two shards in one region that is nearly free.
-\item \textbf{Round trips dominate, not query work.} Our first version wrapped each shard query in
-      \texttt{BEGIN; SET LOCAL statement\_timeout; SELECT; COMMIT}: four round trips through the pooler, about 300~ms
-      per request. Sending \texttt{SET LOCAL} and the query in one message (one implicit transaction) cut the
-      p50 to one round trip, 3.6--3.9$\times$ faster, with the same timeout protection. On a local database the two
-      versions were indistinguishable (2--5~ms), so this only showed up on the real deployment.
-\item \textbf{The home feed pays two sequential trips} (152~ms): ids from the reader's shard, then cards from the
-      authors' shards. That is the price of always showing the current body and like count; caching cards, or storing
-      them in \texttt{feed\_items} and refreshing through the outbox, would bring it back to one trip.
-\item \textbf{At 32 clients the scatter paths queue.} Each request holds a connection on every shard, so the
-      16-connection pools per shard (two workers $\times$ 8) are the limit: 186 and 161 req/s for global and search vs.\ 317
-      for the one-shard read, and shard\_1 (more posts, more matches) is the slower side (161--237~ms per query vs.\ 77~ms on
-      shard\_0). In production the scatter paths would get their own connection pool and a short cache for the
-      first page of popular queries, so they cannot starve one-shard reads.
+\item \textbf{A scatter costs the slowest shard, not the sum:} campus feed 79~ms and search 83~ms vs.\ 76--77~ms for a
+      one-shard read, because both shards are asked in parallel.
+\item \textbf{Round trips dominate.} Our first version sent \texttt{BEGIN; SET LOCAL statement\_timeout; SELECT; COMMIT}:
+      four round trips, about 300~ms. Sending the timeout and the query in one message cut it to one round trip
+      (3.6--3.9$\times$ faster). Locally both versions took 2--5~ms; only the real deployment showed it.
+\item \textbf{The home feed pays two trips} (152~ms: ids from the reader's shard, then posts from the authors' shards), the
+      price of always showing the current text and counts. At 32 clients the scatter paths queue on the per-shard
+      connection pools; in production they would get their own pool and a short cache for popular first pages.
 \end{itemize}
 
+\subsection{Functions that sharding makes harder to add later}\label{sec:later}
+\begin{table}[H]\centering\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Function} & \textbf{Why it is harder now} & \textbf{Fix} \\
+\midrule
+Change display name & The name is copied into the directory and into comments on any shard. & An outbox event updates every copy, or names are looked up in the directory at read time. \\
+Delete an account & Likes, comments, follow edges and feed copies on other shards have no foreign key to the user. & Mark the directory row deleted first (login and search stop), delete local rows, send a \texttt{user\_deleted} event to every shard. \\
+Unique @handles & Uniqueness can only be checked where all handles are. & Reserve the handle in the directory first, like email. \\
+Add a third shard & Rows must move; the API reads \texttt{bucket\_map} only at start-up. & Move whole buckets (copy, block that bucket briefly, copy the tail, switch its map row); reload the map when its version changes. \\
+Celebrity accounts & One post is $10^5$ feed copies across all shards. & No copies above a follower threshold; merge their recent posts into the feed at read time. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Shipping the fixes on a live system}\label{sec:rollout}
-The fixes would be rolled out one read path at a time, starting with search and the global feed (the paths the feedback
-named), without a maintenance window:
 \begin{enumerate}[nosep,leftmargin=1.4em]
-\item \textbf{Schema first, additive only.} Install the per-shard search function, the directory columns and the outbox
-      table on every shard with one migration tool that checks all shards have the same version. Nothing reads them yet.
-\item \textbf{Backfill.} Fill \texttt{display\_name} in the directory and the author name in posts in small batches, with
-      a rate limit so the backfill does not compete with user writes.
-\item \textbf{Shadow reads.} Behind a feature flag, run the new scatter-gather query next to the old one for a sample
-      of requests, return the old answer, and log differences (row ids, totals) and latency. On our two-shard data the
-      new search must return a superset of the old one.
-\item \textbf{Canary, then ramp.} Serve the new path to 1\%, 10\%, 50\%, 100\% of users, watching error rate, p99, the
-      \texttt{partial} rate and per-shard CPU. The flag is the rollback.
-\item \textbf{Remove the old path.} Drop the single-database view and its cron refresh only after the new path has run at
-      100\% for a full week.
+\item \textbf{Additive schema first} on every shard, with a version check that all shards agree; nothing reads it yet.
+\item \textbf{Backfill} new columns (directory names, author names) in small, rate-limited batches.
+\item \textbf{Shadow reads:} behind a feature flag, run the new scatter-gather path next to the old one, return the old
+      answer, and log differences and latency.
+\item \textbf{Canary, then ramp} 1\% $\to$ 10\% $\to$ 50\% $\to$ 100\% of users, watching errors, p99, the \texttt{partial} rate and
+      per-shard CPU; the flag is the rollback.
+\item \textbf{Remove the old path} after a week at 100\%.
 \end{enumerate}

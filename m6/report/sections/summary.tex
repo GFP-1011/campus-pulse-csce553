@@ -1,25 +1,16 @@
 \section*{Summary}
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item \textbf{Write bottleneck.} We extended Campus Pulse so that one ``publish'' writes 46 rows: the post, its
-      hashtags, a real-time full-text (GIN) index entry, and home-feed copies for the author and 40 followers. On one Supabase
-      Nano database, publish throughput peaked at \textbf{574 posts/s} (25.6k rows/s) at 64 clients and then
-      \emph{declined} to about 500 posts/s, with p99 up to 2.9~s. At the peak the database had all 15 pooled
-      server connections busy, mean \texttt{publish\_post()} time had risen 5$\times$ (3.4 to 16.8~ms), 3--4
-      backends were waiting on WAL write/flush, and the VM was about 80\% busy+iowait. The same API served 1{,}571 feed reads/s, so the API was not the limit.
-\item \textbf{Shard key and models.} We chose the owning user's id (UUID) hashed into 64 buckets
-      (Section~\ref{sec:worksheet}). The integer M1 schema became a UUID schema in which every child row carries its
-      owner, with follow edges on both sides, feed copies on the reader's shard, and a directory (email $\to$ id) and a
-      bucket map on shard\_0 (Section~\ref{sec:models}).
-\item \textbf{Ten steps} implemented on two us-west-2 Supabase projects with the adapted handout SQL
-      (Section~\ref{sec:steps}). Checks: 181/219 users per shard, 0 rows on the wrong shard, the wrong-bucket insert was rejected, and 16/16 end-to-end API checks of the Step~9--10 write and read paths pass.
-\item \textbf{After sharding.} Peak \textbf{744 posts/s} (1.30$\times$), with a median of 700 vs.\ 501 posts/s over the
-      saturated stages (1.40$\times$). At equal throughput each shard carries about half the rows and runs
-      \texttt{publish\_post()} about 5$\times$ faster. The gain is below 2$\times$ because cross-shard feed copies keep one commit
-      per post on \emph{each} shard, and because the second round trip doubles latency at low load
-      (p50 78 $\to$ 153~ms). Likes, which touch one owner, gained 21\% and lost their commit waits.
-\item \textbf{What sharding broke (revision).} Every read that is not keyed by one owner lost its single database:
-      post full-text search, people search, the global newest-posts feed, like counts in lists, totals, and the
-      second half of cross-shard writes. Section~\ref{sec:broken} lists each one and the production fix: a
-      scatter-gather layer (per-shard top-$k$, merge by rank and time, summed totals, timeouts with partial results)
-      for search and global lists, a global directory for people search, and an outbox for cross-shard writes.
+\item \textbf{Bottleneck.} One ``publish'' writes 46 rows (post, hashtags, GIN search entry, 41 feed copies). On one
+      Supabase Nano database publish peaked at \textbf{574 posts/s} at 64 clients, then fell to about 500 posts/s
+      (p99 up to 2.9~s): all 15 server connections busy, \texttt{publish\_post()} 5$\times$ slower, backends waiting on WAL
+      flush. The API served 1{,}571 reads/s at the same time, so the database was the limit.
+\item \textbf{Shard key.} The owning user's id, hashed into 64 buckets; every child row carries its owner; follow edges
+      on both sides; feed copies on the reader's shard; a directory and bucket map on shard\_0.
+\item \textbf{After sharding.} Peak \textbf{744 posts/s} (1.30$\times$; median 700 vs.\ 501 over the saturated stages,
+      1.40$\times$). Not 2$\times$, because the cross-shard feed copies still cost one commit per post on each shard and a
+      second round trip (p50 78 $\to$ 153~ms). Likes, which touch one owner, gained 21\%.
+\item \textbf{What sharding broke (revision).} Every read not keyed by one owner: post search, people search, the
+      campus feed, like counts in lists, totals; and a lost second write could leave a follow half-written. Fixed with a
+      scatter-gather layer, the directory as a global index, and an outbox; on Supabase a scatter read costs the
+      slowest shard, not the sum (79--83~ms vs.\ 76~ms for a one-shard read).
 \end{itemize}
