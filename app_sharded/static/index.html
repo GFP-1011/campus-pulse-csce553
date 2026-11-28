@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Pulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <header>
+      <div><strong>Campus Pulse</strong><span>Share what is happening on campus.</span></div>
+      <button id="logout" class="secondary hidden">Log out</button>
+    </header>
+    <div class="notice">CSCE 553 class project · sharded (M6) · fake data only · not a production service</div>
+
+    <main>
+      <section id="auth-view" class="auth-grid">
+        <form id="login-form" class="card">
+          <h2>Log in</h2>
+          <label>Email<input name="email" type="email" required></label>
+          <label>Password<input name="password" type="password" required></label>
+          <button>Log in</button>
+        </form>
+        <form id="register-form" class="card">
+          <h2>Create account</h2>
+          <label>Display name<input name="display_name" required maxlength="80"></label>
+          <label>Email<input name="email" type="email" required></label>
+          <label>Password<input name="password" type="password" minlength="8" required></label>
+          <button>Create account</button>
+        </form>
+      </section>
+
+      <section id="app-view" class="hidden">
+        <div class="layout">
+          <aside>
+            <div class="card">
+              <h2>Find people</h2>
+              <form id="search-form" class="inline"><input name="q" maxlength="80" placeholder="Name or email"><button>Search</button></form>
+              <div id="people-meta"></div>
+              <div id="people"></div>
+              <div id="people-pager" class="actions pager"></div>
+            </div>
+            <div class="card"><h2>Following</h2><div id="following"></div></div>
+          </aside>
+          <section>
+            <div class="card">
+              <h2>Search posts</h2>
+              <form id="post-search-form" class="inline">
+                <input name="q" maxlength="200" placeholder='Words, "a phrase", or, -exclude'>
+                <select name="sort"><option value="relevance">Relevance</option><option value="newest">Newest</option></select>
+                <button>Search</button>
+              </form>
+              <div id="search-meta"></div>
+              <div id="search-facets" class="facets"></div>
+            </div>
+            <div id="search-results"></div>
+            <form id="post-form" class="card composer">
+              <h2 id="welcome">Your feed</h2>
+              <textarea name="body" maxlength="2000" required placeholder="Share an update..."></textarea>
+              <button>Post message</button>
+            </form>
+            <div class="tabs"><button id="tab-campus" class="active" type="button">Campus</button><button id="tab-home" type="button">Following</button></div>
+            <div id="feed-meta"></div>
+            <div id="posts"></div>
+            <div class="actions pager"><button id="more" class="hidden" type="button">Load more</button></div>
+          </section>
+        </div>
+      </section>
+      <div id="toast" role="status"></div>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,19 @@
+{
+ "kind": "home",
+ "concurrency": 32,
+ "seconds": 20,
+ "requests": 2136,
+ "ok": 2136,
+ "errors": 0,
+ "partial": 0,
+ "rps": 106.8,
+ "p50_ms": 294.6,
+ "p95_ms": 511.8,
+ "p99_ms": 537.9,
+ "mean_ms": 299.1,
+ "server_shard_p50_ms": {
+  "shard_0": 73.0,
+  "shard_1": 192.8
+ },
+ "utc": "2026-11-28T06:54:10Z"
+}

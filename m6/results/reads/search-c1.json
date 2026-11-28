@@ -1,0 +1,19 @@
+{
+ "kind": "search",
+ "concurrency": 1,
+ "seconds": 20,
+ "requests": 238,
+ "ok": 238,
+ "errors": 0,
+ "partial": 0,
+ "rps": 11.9,
+ "p50_ms": 83.1,
+ "p95_ms": 88.3,
+ "p99_ms": 131.8,
+ "mean_ms": 84.2,
+ "server_shard_p50_ms": {
+  "shard_0": 76.8,
+  "shard_1": 79.3
+ },
+ "utc": "2026-11-28T06:55:43Z"
+}

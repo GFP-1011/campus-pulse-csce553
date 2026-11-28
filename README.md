@@ -1,10 +1,93 @@
 # Campus Pulse
 
-Campus Pulse is a small social-media application built for **CSCE 553 M1 — Baseline System (Option A)**. Users can register, log in, find and add friends, publish and edit messages, read the feed, and like messages. The browser UI and external clients use the same JSON API. This is a class baseline, **not a production service**, and it contains fake data only.
+Campus Pulse is a small social-media application built for **CSCE 553**. Users register, log in, follow people, publish, edit and search posts, like and comment, and read a campus-wide feed or a feed of the people they follow. The browser UI and external clients use the same JSON API. This is a class project, **not a production service**, and it contains fake data only.
+
+## Which app is which
+
+| Directory | What it is | Database |
+|---|---|---|
+| **`app_sharded/`** | **Current version (M6).** The social API on two hash-partitioned Supabase databases, with scatter-gather search and feeds, people search, comments, and the web page it serves. | `m6` schema on shard_0 + shard_1 |
+| `app/` | M1–M5 single-database baseline (M5 added full-text post search). Kept as the "before" system for the M2/M5/M6 measurements; the Render deployment below still runs it. | `public` schema on one database |
+
+Course write-ups: [m2/](m2/) (baseline performance), [m5/](m5/) (search), [m6/](m6/) (sharding; report: [m6/M6-sharding-report.pdf](m6/M6-sharding-report.pdf)).
+
+## Sharded app (M6)
+
+```text
+Browser or curl
+      │ HTTPS / JSON
+      ▼
+FastAPI (app_sharded) ── router: user id ─► md5 bucket (64) ─► bucket_map ─► shard
+  ├─ one-shard paths: my session, my posts, one post, likes, comments, my follows
+  ├─ scatter-gather:  post search, campus feed, totals  (all shards in parallel, merged)
+  ├─ directory:       login, people search            (shard_0)
+  └─ outbox worker:   cross-shard second writes (feed copies, follow edges)
+      │                                   │
+      ▼                                   ▼
+ Supabase shard_0 (buckets 0–31)     Supabase shard_1 (buckets 32–63)
+ + user_directory, bucket_map
+```
+
+**Where data lives.** A user, their sessions, their posts, the hashtags, likes and comments *on* their posts, and their side of each follow edge live on the user's shard. Feed copies live on the reader's shard. The directory (email → user id, display name) lives on shard_0. New post ids carry the author's bucket, so a post id alone routes to its shard.
+
+**Reads that span shards** go through `app_sharded/scatter.py`: every shard is asked in parallel with a statement timeout, results are merged by `(rank, created_at, id)` or `(created_at, id)`, totals are summed, and if a shard does not answer the response says `"partial": true` instead of failing. See Section 7 of the M6 report for what broke after sharding and how each path was fixed.
+
+### Run it
+
+`.env` needs one connection string per shard (Supabase session pooler, port 5432; the app switches to the transaction pooler itself):
+
+```bash
+SHARD_0_URL=postgresql://postgres.<ref0>:<password>@aws-0-us-west-2.pooler.supabase.com:5432/postgres
+SHARD_1_URL=postgresql://postgres.<ref1>:<password>@aws-0-us-west-2.pooler.supabase.com:5432/postgres
+```
+
+```bash
+python m6/shardctl.py setup --shards 2     # DROPS and rebuilds schema m6 on both shards (includes migrate)
+python m6/shardctl.py seed  --shards 2     # 400 fake users m6.user0000..0399@campuspulse.example, 40 follows each
+python m6/shardctl.py migrate --shards 2   # additive, re-runnable schema upgrade on an existing layout
+m6/serve.sh 2 2 8602                       # API + page on http://127.0.0.1:8602
+python m6/smoke_test.py http://127.0.0.1:8602 smoke-local.json   # end-to-end check on both shards
+python m6/shardctl.py reconcile --shards 2 # repair follow edges whose second write was lost
+```
+
+Seeded users use the fake course password `CampusPulseDemo!2026`.
+
+### API (sharded)
+
+All bodies and responses are JSON. Every endpoint except register, login, `/health` and the page requires `Authorization: Bearer <token>`. List endpoints return `{"items" | "results", "total", ...}` with a page number or a `next_cursor`.
+
+| Method | Path | Shards | Purpose |
+|---|---|---|---|
+| `POST` | `/api/auth/register`, `/api/auth/login` | directory + user's | Get a bearer token (the token names the user's shard) |
+| `POST` | `/api/auth/logout` | user's | Revoke the token |
+| `POST` | `/api/messages` | author's (+ outbox to followers' shards) | Publish |
+| `GET` | `/api/messages?cursor=` | all (scatter) | Campus feed, newest first, with total |
+| `GET` | `/api/feed?cursor=` | reader's, then authors' | Posts by people I follow |
+| `GET` | `/api/search?q=&sort=relevance\|newest&page=&tag=&author=` | all, or the author's | Full-text post search with total and hashtag facets |
+| `GET` | `/api/users?q=&page=` | shard_0 directory | People search with total |
+| `GET` / `PATCH` | `/api/messages/{id}` | post's | Read one post / edit your own |
+| `POST` / `DELETE` | `/api/messages/{id}/like` | post's | Like / unlike |
+| `GET` / `POST` | `/api/messages/{id}/comments` | post's | Read (oldest first, cursor) / write comments |
+| `DELETE` | `/api/messages/{id}/comments/{cid}` | post's | Delete your own comment |
+| `POST` / `DELETE` | `/api/follow`, `/api/follow/{user_id}` | both (outbox) | Follow / unfollow |
+| `GET` | `/api/following` | user's + directory | People I follow |
+| `GET` | `/api/users/{id}/posts` | that user's | A user's posts |
+| `GET` | `/api/stats` | all (scatter) | Campus totals |
+
+### Tests
+
+```bash
+pytest -q                                   # unit tests; DB tests are skipped
+M6_TEST_SHARD_0_URL=postgresql://postgres@127.0.0.1:55430/postgres \
+M6_TEST_SHARD_1_URL=postgresql://postgres@127.0.0.1:55431/postgres \
+pytest -q tests/test_sharded.py             # two EMPTY, DISPOSABLE Postgres 17 databases (schema m6 is dropped)
+```
+
+## Baseline app (M1–M5, single database)
+
+The rest of this README describes the original `app/` baseline and its Render deployment.
 
 > **Render cold-start notice:** This application uses Render's free hosting tier. After a period of inactivity, the first visit may take approximately one minute while the service starts. If the page does not load immediately, please wait about one minute and refresh it.
-
-## Architecture
 
 ```text
 Browser or curl
@@ -18,7 +101,7 @@ FastAPI on Render ─────► Supabase PostgreSQL
 
 FastAPI serves both the static UI and the HTTP API. SQLAlchemy sends all persistent data to PostgreSQL. Authentication uses opaque bearer tokens; only a SHA-256 hash of each token is stored in the `sessions` table. Passwords are hashed with Argon2.
 
-## Local development
+### Local development
 
 Python 3.11 or newer is recommended.
 
@@ -45,7 +128,7 @@ Run tests:
 pytest -q
 ```
 
-## Supabase and Render deployment
+### Supabase and Render deployment
 
 1. Create a Supabase project dedicated to this course and copy its PostgreSQL connection string. Use the direct connection string when IPv6 is available, or the Supabase session-pooler string otherwise.
 2. Create a GitHub repository and push this project. Confirm `.env` is not committed.
@@ -62,7 +145,7 @@ Alternatively, register each demo account through the deployed UI/API. Never use
 
 The application creates its tables on startup. For a course baseline this keeps deployment small; schema migrations can be introduced in a later milestone when the schema evolves.
 
-## Demo accounts
+### Demo accounts
 
 | Email | Display name | Password |
 |---|---|---|
@@ -72,7 +155,7 @@ The application creates its tables on startup. For a course baseline this keeps 
 
 These are fake course-only credentials. Do not reuse this password for any real account.
 
-## API
+### API
 
 All bodies and responses are JSON. Protected endpoints require `Authorization: Bearer <token>`.
 
@@ -83,6 +166,7 @@ All bodies and responses are JSON. Protected endpoints require `Authorization: B
 | `POST` | `/api/auth/login` | No | Log in and return a bearer token |
 | `POST` | `/api/auth/logout` | Yes | Revoke the current token |
 | `GET` | `/api/users?q=alice` | Yes | Search users by name or email |
+| `GET` | `/api/search?q=...` | Yes | Full-text post search (M5) |
 | `POST` | `/api/friends` | Yes | Add a user as a friend |
 | `GET` | `/api/friends` | Yes | List friends |
 | `POST` | `/api/messages` | Yes | Publish a text message |
@@ -90,7 +174,7 @@ All bodies and responses are JSON. Protected endpoints require `Authorization: B
 | `PATCH` | `/api/messages/{id}` | Yes | Edit one's own message |
 | `POST` | `/api/messages/{id}/like` | Yes | Like a message (idempotent) |
 
-### Copy-paste curl examples
+#### Copy-paste curl examples
 
 Set the deployed base URL (with no trailing slash):
 
@@ -143,7 +227,7 @@ curl -s -X POST "$BASE_URL/api/auth/logout" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-## Submission checklist
+### Submission checklist
 
 - [x] Public HTTPS UI loads outside the developer's laptop.
 - [x] `/health` succeeds against the public URL.
@@ -155,7 +239,7 @@ curl -s -X POST "$BASE_URL/api/auth/logout" \
 - [x] All README curl examples work against the public URL.
 - [x] `docs/M1-evidence.md` contains the required screenshot and terminal output.
 
-## Submission links
+### Submission links
 
 - Hosted application: <https://campus-pulse-csce553.onrender.com>
 - GitHub repository: <https://github.com/GFP-1011/campus-pulse-csce553>
@@ -163,6 +247,6 @@ curl -s -X POST "$BASE_URL/api/auth/logout" \
 
 The hosted application may require approximately one minute to start on the first visit because it runs on Render's free tier. Refresh the page after waiting if necessary.
 
-## Course-use notice
+### Course-use notice
 
-This repository and its deployment are a CSCE 553 class baseline. They are isolated from production systems and use fake users and fake content. They may be load-tested in later course milestones.
+This repository and its deployments are a CSCE 553 class project. They are isolated from production systems and use fake users and fake content. They may be load-tested in later course milestones.

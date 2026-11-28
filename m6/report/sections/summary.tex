@@ -17,4 +17,9 @@
       \texttt{publish\_post()} about 5$\times$ faster. The gain is below 2$\times$ because cross-shard feed copies keep one commit
       per post on \emph{each} shard, and because the second round trip doubles latency at low load
       (p50 78 $\to$ 153~ms). Likes, which touch one owner, gained 21\% and lost their commit waits.
+\item \textbf{What sharding broke (revision).} Every read that is not keyed by one owner lost its single database:
+      post full-text search, people search, the global newest-posts feed, like counts in lists, totals, and the
+      second half of cross-shard writes. Section~\ref{sec:broken} lists each one and the production fix: a
+      scatter-gather layer (per-shard top-$k$, merge by rank and time, summed totals, timeouts with partial results)
+      for search and global lists, a global directory for people search, and an outbox for cross-shard writes.
 \end{itemize}

@@ -85,8 +85,9 @@ def main():
     check("post + tags live only on the author's shard", p1 == 1 and t1 == 2 and p0 == 0, f"shard_1 post={p1} tags={t1}, shard_0 post={p0}")
 
     st, feed = call("GET", "/api/feed?limit=5", None, a["token"])
-    check("A's home feed (one-shard read on shard_0) shows B's post", st == 200 and any(x["post_id"] == post["id"] for x in feed),
-          f"HTTP {st}, {len(feed)} items")
+    items = feed.get("items", []) if st == 200 else []
+    check("A's home feed (ids on shard_0, card from shard_1) shows B's post", any(x["id"] == post["id"] for x in items),
+          f"HTTP {st}, {len(items)} items")
 
     st, _ = call("POST", f"/api/messages/{post['id']}/like", {"author_id": b["id"]}, a["token"])
     st2, _ = call("POST", f"/api/messages/{post['id']}/like", {"author_id": b["id"]}, a["token"])
@@ -102,6 +103,38 @@ def main():
     st, ed = call("PATCH", f"/api/messages/{post['id']}", {"body": f"Smoke test post {run} edited #m6"}, b["token"])
     check("B edits own post (UPDATE on B's shard)", st == 200, f"HTTP {st}")
 
+    st, item = call("GET", f"/api/messages/{post['id']}", None, a["token"])
+    check("edit is visible through the post id alone (id routes to B's shard)",
+          st == 200 and item["body"].endswith("edited #m6") and item["like_count"] == 1, f"HTTP {st}")
+
+    # --- after-sharding fixes (report Section 7) ---
+    pa = call("POST", "/api/messages", {"body": f"scatter {run} from shard zero #fix"}, a["token"])[1]
+    st, s = call("GET", f"/api/search?q=%22smoke%20test%20post%20{run}%22%20OR%20scatter%20{run}", None, a["token"])
+    got = {x["id"] for x in s.get("results", [])}
+    check("post search gathers both shards (scatter-gather)", st == 200 and {post["id"], pa["id"]} <= got
+          and s["shards_ok"] == ["shard_0", "shard_1"] and not s["partial"], f"HTTP {st}, total={s.get('total')}")
+    st, pp = call("GET", f"/api/users?q=smoke.{run}", None, a["token"])
+    check("people search finds users on both shards, with a total", st == 200 and pp["total"] == len(users), f"total={pp.get('total')}")
+    st, g = call("GET", "/api/messages?limit=100", None, a["token"])
+    gids = [x["id"] for x in g.get("items", [])]
+    check("global feed merges shards newest-first", st == 200 and gids.index(pa["id"]) < gids.index(post["id"])
+          and g["total"] >= 2 and not g["partial"], f"HTTP {st}, total={g.get('total')}")
+    st, cm = call("POST", f"/api/messages/{post['id']}/comments", {"body": "comment from A"}, a["token"])
+    with shardctl.connect("shard_1") as c:
+        k1 = c.execute("select count(*) from m6.comments where post_id=%s", (post["id"],)).fetchone()[0]
+    check("A comments on B's post: comment lives on B's shard", st == 201 and k1 == 1, f"HTTP {st}, shard_1 comments={k1}")
+    st_b, _ = call("DELETE", f"/api/messages/{post['id']}/comments/{cm['id']}", None, b["token"])
+    st_a, _ = call("DELETE", f"/api/messages/{post['id']}/comments/{cm['id']}", None, a["token"])
+    check("only the comment's writer can delete it", st_b == 404 and st_a == 200, f"B: HTTP {st_b}, A: HTTP {st_a}")
+
+    st, _ = call("DELETE", f"/api/follow/{b['id']}", None, a["token"])
+    with shardctl.connect("shard_1") as c:
+        f1 = c.execute("select count(*) from m6.followers where followee_id=%s and follower_id=%s", (b["id"], a["id"])).fetchone()[0]
+    check("unfollow removes both sides", st == 200 and f1 == 0, f"HTTP {st}, followers row={f1}")
+    with shardctl.connect("shard_0") as c0, shardctl.connect("shard_1") as c1:
+        pending = sum(c.execute("select count(*) from m6.outbox where done_at is null").fetchone()[0] for c in (c0, c1))
+    check("no cross-shard write left pending in the outboxes", pending == 0, f"pending={pending}")
+
     st, _ = call("GET", "/api/feed", None, "shard_1.not-a-real-token")
     check("forged token rejected", st == 401, f"HTTP {st}")
 
@@ -114,7 +147,7 @@ def main():
             ok, det = "users_belong_here" in str(e), str(e).splitlines()[0]
     check("inserting a shard_1 user on shard_0 is rejected", ok, det)
 
-    out = Path(__file__).resolve().parent / "results/smoke-S2.json"
+    out = Path(__file__).resolve().parent / "results" / (sys.argv[2] if len(sys.argv) > 2 else "smoke-S2.json")
     out.write_text(json.dumps({"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "base": BASE,
                                "results": results}, indent=1))
     print(f"{sum(r['ok'] for r in results)}/{len(results)} passed -> {out}")
