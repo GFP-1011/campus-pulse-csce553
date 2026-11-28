@@ -1,0 +1,19 @@
+{
+ "kind": "global",
+ "concurrency": 8,
+ "seconds": 20,
+ "requests": 2013,
+ "ok": 2013,
+ "errors": 0,
+ "partial": 0,
+ "rps": 100.7,
+ "p50_ms": 78.8,
+ "p95_ms": 82.5,
+ "p99_ms": 85.5,
+ "mean_ms": 79.4,
+ "server_shard_p50_ms": {
+  "shard_0": 73.9,
+  "shard_1": 75.7
+ },
+ "utc": "2026-11-28T06:54:56Z"
+}

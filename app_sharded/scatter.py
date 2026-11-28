@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterable
 
+import psycopg
+
 from app_sharded.router import get_router
 
 log = logging.getLogger("campus_pulse.scatter")
@@ -44,12 +46,20 @@ class Gathered:
 
 
 def run_on(shard: str, sql: str, params: Iterable | dict, timeout_s: float | None = None):
-    """One statement on one shard, inside a transaction so SET LOCAL works through
-    the transaction pooler. Returns the first column of the first row."""
+    """One statement on one shard with a statement timeout, in ONE round trip.
+
+    SET LOCAL and the query travel in a single simple-query message, which Postgres
+    runs as one implicit transaction: the timeout applies to the query and ends
+    with it, and it works through the transaction pooler. (An explicit
+    BEGIN/SET/SELECT/COMMIT costs four round trips, about 300 ms to Supabase.)
+    Returns the first column of the first row."""
     ms = int((timeout_s or SCATTER_TIMEOUT_S) * 1000)
-    with get_router().conn(shard) as c, c.transaction():
-        c.execute(f"set local statement_timeout = {ms}")
-        row = c.execute(sql, params).fetchone()
+    with get_router().conn(shard) as c:
+        cur = psycopg.ClientCursor(c)  # client-side binding: multi-statement in one message
+        cur.execute(f"set local statement_timeout = {ms}; " + sql, params)
+        while cur.description is None and cur.nextset():
+            pass
+        row = cur.fetchone()
     return None if row is None else next(iter(row.values()))
 
 

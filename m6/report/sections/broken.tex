@@ -11,11 +11,13 @@ would ship these fixes on a live system without downtime.
 \paragraph{Implementation status (28 November 2026).} All fixes in Table~\ref{tab:broken} are implemented in
 \texttt{app\_sharded/} (\texttt{scatter.py}, \texttt{outbox.py}, \texttt{main.py}, \texttt{static/}) with an
 additive, versioned migration (\texttt{m6/sql/fix\_shard.sql} on every shard, \texttt{m6/sql/fix\_directory.sql}
-on shard\_0, applied by \texttt{shardctl.py migrate}). They are verified on two local PostgreSQL~17 shards by
-\texttt{tests/test\_sharded.py} (10 integration tests: exact cross-shard search pages, summed totals and facets,
+on shard\_0, applied by \texttt{shardctl.py migrate}). They are tested on two local PostgreSQL~17 shards by
+\texttt{tests/test\_sharded.py} (11 integration tests: exact cross-shard search pages, summed totals and facets,
 author pruning, partial results with one shard down, people search past page 1, global feed with cursor,
-edits visible in feeds, legacy post ids, outbox recovery after a failed second write, reconciler) and by the
-extended \texttt{m6/smoke\_test.py} (22/22). The load-test numbers in Section~\ref{sec:results} were measured
+edits visible in feeds, legacy post ids, outbox recovery after a failed second write, reconciler, statement
+timeout) and are \textbf{deployed on the two Supabase shards}, where the extended \texttt{m6/smoke\_test.py}
+passes 22/22 through the transaction pooler (\texttt{m6/results/smoke-S2-fixes.json}). Read latencies on
+Supabase are in Section~\ref{sec:readlat}. The write load tests in Section~\ref{sec:results} were measured
 before these changes; the outbox adds one row and one status update per publish that has remote followers.
 
 \begin{table}[H]\centering\scriptsize
@@ -136,6 +138,37 @@ the outbox, applies the write on the target shard with an idempotent statement (
 and marks the row done. A nightly reconciler compares \texttt{following} with \texttt{followers} across shards and repairs
 one-sided edges. This keeps each transaction on one database (no 2PC) and makes the copies eventually consistent,
 which the feed already accepts.
+
+\subsection{Measured on Supabase: what the new read paths cost}\label{sec:readlat}
+After the migration we added 3{,}000 posts by the 400 seeded users (with fan-out to their 40 followers; 1{,}368 posts on
+shard\_0, 1{,}635 on shard\_1) and measured each read path through the API with \texttt{m6/read\_paths.py}: closed loop,
+distinct users, 20~s per stage after 3~s warm-up, same lab server and two API workers as Section~\ref{sec:method}
+(Table~\ref{tab:reads}). Every request succeeded and none was partial.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Read paths on the two Supabase shards (p50 in ms, successful requests/s). Grey rows: the first version of the
+scatter layer, which used four round trips per shard.}\label{tab:reads}
+\tabinput{tables/reads.tex}
+\end{table}
+
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{A scatter costs the slowest shard, not the sum.} At 1 and 8 clients the global feed (79~ms) and post search
+      (83~ms) are 3--7~ms slower than a one-shard read (76--77~ms, one 75~ms round trip): both shards are asked in
+      parallel and the page waits for the slower one. With two shards in one region that is nearly free.
+\item \textbf{Round trips dominate, not query work.} Our first version wrapped each shard query in
+      \texttt{BEGIN; SET LOCAL statement\_timeout; SELECT; COMMIT}: four round trips through the pooler, about 300~ms
+      per request. Sending \texttt{SET LOCAL} and the query in one message (one implicit transaction) cut the
+      p50 to one round trip, 3.6--3.9$\times$ faster, with the same timeout protection. On a local database the two
+      versions were indistinguishable (2--5~ms), so this only showed up on the real deployment.
+\item \textbf{The home feed pays two sequential trips} (152~ms): ids from the reader's shard, then cards from the
+      authors' shards. That is the price of always showing the current body and like count; caching cards, or storing
+      them in \texttt{feed\_items} and refreshing through the outbox, would bring it back to one trip.
+\item \textbf{At 32 clients the scatter paths queue.} Each request holds a connection on every shard, so the
+      16-connection pools per shard (two workers $\times$ 8) are the limit: 186 and 161 req/s for global and search vs.\ 317
+      for the one-shard read, and shard\_1 (more posts, more matches) is the slower side (161--237~ms per query vs.\ 77~ms on
+      shard\_0). In production the scatter paths would get their own connection pool and a short cache for the
+      first page of popular queries, so they cannot starve one-shard reads.
+\end{itemize}
 
 \subsection{Shipping the fixes on a live system}\label{sec:rollout}
 The fixes would be rolled out one read path at a time, starting with search and the global feed (the paths the feedback

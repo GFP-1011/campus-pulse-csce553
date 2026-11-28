@@ -291,3 +291,15 @@ def test_page_is_served_by_the_sharded_api(sharded):
     r = client.get("/")
     assert r.status_code == 200 and "/static/app.js" in r.text
     assert client.get("/static/app.js").status_code == 200
+
+
+@needs_db
+def test_run_on_applies_statement_timeout_in_one_message(sharded):
+    import psycopg
+
+    from app_sharded.scatter import run_on
+
+    assert run_on("shard_1", "select %s::int + 1", (41,)) == 42
+    with pytest.raises(psycopg.errors.QueryCanceled):
+        run_on("shard_0", "select pg_sleep(0.5)", (), timeout_s=0.1)
+    assert run_on("shard_0", "select current_setting('statement_timeout')", ()) == "2s"  # SET LOCAL is in force inside the same message

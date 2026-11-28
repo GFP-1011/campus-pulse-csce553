@@ -1,0 +1,16 @@
+{
+ "kind": "people",
+ "concurrency": 1,
+ "seconds": 20,
+ "requests": 261,
+ "ok": 261,
+ "errors": 0,
+ "partial": 0,
+ "rps": 13.1,
+ "p50_ms": 76.5,
+ "p95_ms": 78.4,
+ "p99_ms": 79.6,
+ "mean_ms": 76.5,
+ "server_shard_p50_ms": {},
+ "utc": "2026-11-28T06:56:52Z"
+}

@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{c=1} & \multicolumn{2}{c}{c=8} & \multicolumn{2}{c}{c=32} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Path & Shards asked & p50 & req/s & p50 & req/s & p50 & req/s \\
+\midrule
+One author's posts & 1 shard, 1 trip & 77 & 13 & 76 & 104 & 78 & 317 \\
+People search & directory, 1 trip & 76 & 13 & 76 & 104 & 178 & 189 \\
+Global newest posts & scatter to 2 & 79 & 12 & 79 & 101 & 206 & 186 \\
+Post search & scatter to 2 & 83 & 12 & 83 & 95 & 245 & 161 \\
+Home feed & 2 sequential trips & 152 & 6 & 152 & 52 & 295 & 107 \\
+\midrule
+\textcolor{black!55}{Global (v1: BEGIN/SET/SELECT/COMMIT)} & 4 trips & 298 & 3 & 298 & 27 & 1028 & 37 \\
+\textcolor{black!55}{Search (v1)} & 4 trips & 302 & 3 & 302 & 26 & 1155 & 31 \\
+\textcolor{black!55}{People (v1)} & 4 trips & 295 & 3 & 294 & 27 & 834 & 42 \\
+\bottomrule
+\end{tabular}

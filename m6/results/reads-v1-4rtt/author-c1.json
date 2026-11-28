@@ -1,0 +1,16 @@
+{
+ "kind": "author",
+ "concurrency": 1,
+ "seconds": 20,
+ "requests": 257,
+ "ok": 257,
+ "errors": 0,
+ "partial": 0,
+ "rps": 12.8,
+ "p50_ms": 76.9,
+ "p95_ms": 79.0,
+ "p99_ms": 130.0,
+ "mean_ms": 77.8,
+ "server_shard_p50_ms": {},
+ "utc": "2026-11-28T06:44:57Z"
+}
