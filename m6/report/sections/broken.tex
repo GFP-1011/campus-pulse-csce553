@@ -8,6 +8,16 @@ The common fix for the read side is a \textbf{scatter-gather layer} (Section~\re
 gaps need an outbox and a reconciler (Section~\ref{sec:outbox}). Section~\ref{sec:rollout} describes how we
 would ship these fixes on a live system without downtime.
 
+\paragraph{Implementation status (28 November 2026).} All fixes in Table~\ref{tab:broken} are implemented in
+\texttt{app\_sharded/} (\texttt{scatter.py}, \texttt{outbox.py}, \texttt{main.py}, \texttt{static/}) with an
+additive, versioned migration (\texttt{m6/sql/fix\_shard.sql} on every shard, \texttt{m6/sql/fix\_directory.sql}
+on shard\_0, applied by \texttt{shardctl.py migrate}). They are verified on two local PostgreSQL~17 shards by
+\texttt{tests/test\_sharded.py} (10 integration tests: exact cross-shard search pages, summed totals and facets,
+author pruning, partial results with one shard down, people search past page 1, global feed with cursor,
+edits visible in feeds, legacy post ids, outbox recovery after a failed second write, reconciler) and by the
+extended \texttt{m6/smoke\_test.py} (22/22). The load-test numbers in Section~\ref{sec:results} were measured
+before these changes; the outbox adds one row and one status update per publish that has remote followers.
+
 \begin{table}[H]\centering\scriptsize
 \caption{Functions that are broken or degraded after sharding.}\label{tab:broken}
 \renewcommand{\arraystretch}{1.15}
@@ -44,11 +54,12 @@ would ship these fixes on a live system without downtime.
   (\texttt{count(*)} and \texttt{EXISTS} per post), in parallel. This is a keyed multi-get, the cheap form of scatter-gather. \\
 \textbf{Like a post} (old UI) &
   The sharded route needs the post's \texttt{author\_id} to find the shard. The old page sends only the post id. &
-  Encode the author's bucket in the post id (e.g.\ the first byte of the UUID), so the post id alone routes. \\
+  New post ids are UUIDv8 whose first byte is the author's bucket, so the id alone routes; an older (v4) id is looked up on every shard in parallel. \\
 \textbf{Edit a post} &
   The post row is updated on the author's shard. Feed copies on the other shard, and any search copy, keep the old text. &
-  Write a \texttt{post\_edited} outbox row in the same transaction; a worker updates the copies. Alternatively, keep only ids in
-  \texttt{feed\_items} and fetch the body from the author's shard at read time. \\
+  Use \texttt{feed\_items} only for the order of post ids; the feed fetches the current body, like count and
+  ``liked by me'' from each author's shard at read time (one batched query per shard). The copy's preview is
+  shown only if the author's shard does not answer. \\
 \textbf{Follow / publish fan-out} &
   The second write (followers row, remote feed copies) is retried three times and then lost. A failed retry leaves
   a follow edge on one side only, or a follower who never sees a post. &
