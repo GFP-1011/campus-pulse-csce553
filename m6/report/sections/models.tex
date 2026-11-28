@@ -1,43 +1,13 @@
 \section{Data models before and after}\label{sec:models}
 
-\subsection{Before (1): the M1/M2 baseline schema}
-The deployed M1 application (\texttt{app/models.py}, schema \texttt{public}) stores everything in one
-Supabase PostgreSQL database with auto-increment integer ids:
-
-\begin{center}\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-Table & Columns & Notes \\
-\midrule
-\texttt{users} & \texttt{id serial PK}, \texttt{email unique}, \texttt{display\_name}, \texttt{password\_hash}, \texttt{created\_at} & \\
-\texttt{sessions} & \texttt{id serial PK}, \texttt{user\_id FK}, \texttt{token\_hash unique}, \texttt{expires\_at} & \\
-\texttt{friendships} & \texttt{id serial PK}, \texttt{user\_id FK}, \texttt{friend\_id FK}, unique pair & one direction \\
-\texttt{posts} & \texttt{id serial PK}, \texttt{author\_id FK}, \texttt{body}, \texttt{created\_at}, \texttt{updated\_at} & \\
-\texttt{likes} & \texttt{id serial PK}, \texttt{user\_id FK}, \texttt{post\_id FK}, unique pair & \\
-\bottomrule
-\end{tabular}
-\end{center}
-Every write in this model is one or two small rows, and M2 showed that the hosted write path
-(\texttt{POST /api/messages}) saturated the single Render API process at about 15 requests/s long
-before the database was busy. To study write scaling we therefore had to \emph{extend the database so
-that writes create the bottleneck} (Section~\ref{sec:extension}).
-
-\subsection{Before (2): the extended single-database model used as the M6 baseline}\label{sec:extension}
-We extended the schema with three features a campus feed needs, each of which multiplies the work
-behind one click (lecture slide~7: lock, change the table, update every index, log and wait for disk):
-\begin{enumerate}[nosep,leftmargin=1.4em]
-\item \textbf{Home feed by copy at write time} (\texttt{feed\_items}): publishing a post inserts one
-      feed row for the author and one for each follower (40 in our graph), so a post writes 41 rows into a table
-      whose primary key is \texttt{(owner\_id, created\_at, post\_id)}.
-\item \textbf{Real-time full-text search}: \texttt{posts.search} is a generated \texttt{tsvector} with a GIN
-      (inverted) index, maintained on every insert/edit; this replaces M5's 5-minute materialized-view refresh.
-\item \textbf{Hashtags} (\texttt{post\_tags}) parsed from the body, and \textbf{follows} as two tables
-      (\texttt{following}/\texttt{followers}) instead of \texttt{friendships}.
-\end{enumerate}
-We also applied the sharding prerequisites (UUID ids, owner id in every child table, one stored
-procedure per busy write) \emph{already in the baseline}, so that the before/after comparison changes
-exactly one thing: the number of databases. In the baseline, \texttt{bucket\_map} sends all 64 buckets to
-shard\_0 and its check allows buckets 0--63.
+\paragraph{Before.} The M1 app (\texttt{app/}, schema \texttt{public}) keeps users, sessions, friendships, posts and likes
+in one database with integer ids. Each write is one small row, and in M2 the single Render API process saturated at
+about 15 requests/s long before the database did. To study write scaling we extended the model so that writes become
+the bottleneck (Figure~\ref{fig:before}): a home feed built by \emph{copy at write time} (\texttt{feed\_items}: one row for
+the author and each of 40 followers), a real-time full-text index (\texttt{posts.search}, GIN), hashtags
+(\texttt{post\_tags}), and follows as two tables. The sharding prerequisites (UUID ids, the owner's id in every child
+table, one stored procedure per busy write) are already in this baseline, so before and after differ in one thing only:
+the number of databases.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\scriptsize, node distance=4mm,
@@ -59,7 +29,6 @@ orange = rows owned by the author; green = copies and follow edges; grey = direc
 \label{fig:before}
 \end{figure}
 
-\subsection{After: the same tables, hash-partitioned over two databases}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\scriptsize, >=stealth,
   box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt},
@@ -85,29 +54,16 @@ are written second (and retried) by \texttt{m6.fanout()}.}
 \label{fig:after}
 \end{figure}
 
-\noindent Differences between the before and after models, table by table:
+\paragraph{After.} The same tables on two databases (Figure~\ref{fig:after}); a row's home is computed from its owner's id.
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item \textbf{Same shape, different rows:} all eight data tables exist on both shards; a row's home is
-      computed from its owner's id. Integer serial ids (M1) became UUIDs so no shared counter is needed.
-\item \textbf{New routing columns:} \texttt{likes.author\_id} and \texttt{post\_tags.author\_id} let child rows
-      follow the post's owner; composite foreign keys \texttt{(author\_id, post\_id)} $\to$ \texttt{posts(author\_id, id)}
-      guarantee a child can only attach to a post on the same shard.
-\item \textbf{Cross-owner relations became two rows:} M1's \texttt{friendships} became \texttt{following}
-      (follower's shard) + \texttt{followers} (followee's shard); \texttt{likes.liker\_id} has no foreign key because
-      the liker may live elsewhere.
-\item \textbf{New central-but-small tables} on shard\_0 only: \texttt{user\_directory} (email uniqueness and
-      login lookup) and \texttt{bucket\_map}. They are touched only at registration and login.
+\item \textbf{Routing columns:} \texttt{likes.author\_id}, \texttt{post\_tags.author\_id} (and \texttt{comments.author\_id})
+      follow the post's owner; composite foreign keys to \texttt{posts(author\_id, id)} keep a child on its post's shard.
+\item \textbf{Cross-owner relations became two rows:} \texttt{friendships} became \texttt{following} (follower's shard) +
+      \texttt{followers} (followee's shard); \texttt{likes.liker\_id} has no foreign key because the liker may live elsewhere.
+\item \textbf{Small central tables} on shard\_0: \texttt{user\_directory} (unique email, login, and since the revision the
+      display name for people search) and \texttt{bucket\_map}.
 \item \textbf{Fail loudly:} each shard's \texttt{users} table rejects ids from the other shard's buckets.
-\end{itemize}
-
-\noindent\textbf{Added in the revision} (\texttt{m6/sql/fix\_shard.sql}, \texttt{fix\_directory.sql}; Section~\ref{sec:broken}):
-\begin{itemize}[nosep,leftmargin=1.2em]
-\item \texttt{comments} live with the post on the author's shard (routed by \texttt{author\_id}, composite foreign key to the
-      post, like \texttt{likes}); the commenter's name is copied in because the commenter may live on the other shard.
-\item \texttt{outbox} on every shard: the second write of a cross-shard operation (feed copies, the other side of a follow)
-      is recorded in the same local transaction as the first and delivered afterwards.
-\item \texttt{posts.author\_name} (the author lives on the same shard) so the full-text document is body + author name, as in M5.
-\item \texttt{user\_directory.display\_name} with a trigram index: the directory becomes the global index for people search.
-\item New post ids are UUID version~8 whose first byte is the author's bucket, so a post id alone routes to its shard.
-\item Per-shard functions for the scatter-gather layer: \texttt{search\_posts}, \texttt{recent\_posts}, \texttt{post\_cards}.
+\item \textbf{Added in the revision} (\texttt{m6/sql/fix\_*.sql}): \texttt{comments} with the post; an \texttt{outbox} per
+      shard for cross-shard second writes; \texttt{posts.author\_name} for search; post ids (UUIDv8) that carry the author's
+      bucket; per-shard functions for scatter-gather (\texttt{search\_posts}, \texttt{recent\_posts}, \texttt{post\_cards}).
 \end{itemize}

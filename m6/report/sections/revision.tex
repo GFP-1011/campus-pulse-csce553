@@ -1,21 +1,9 @@
 \begin{center}
 \fcolorbox{black!30}{black!3}{\begin{minipage}{0.95\linewidth}\small
-\textbf{Revision note (28 November 2026).} The instructor pointed out that search stopped working once the tables
-were sharded, and asked for (1)~a mitigation strategy built on a scatter-gather layer and (2)~a list of every function
-that no longer works after sharding, with how we would fix it on a live production system. What changed:
-\begin{itemize}[nosep,leftmargin=1.2em]
-\item \textbf{New Section~\ref{sec:broken}}: every function that broke or degraded after sharding
-      (Table~\ref{tab:broken}), the scatter-gather design (\ref{sec:sg}), the cross-shard write fixes
-      (\ref{sec:outbox}), functions that sharding makes harder to add later (\ref{sec:later}), and a
-      zero-downtime rollout plan for a live system (\ref{sec:rollout}).
-\item \textbf{The fixes are implemented, deployed on both Supabase shards and measured}, not only proposed: post
-      search, people search, the campus feed and like counts work across shards again; the end-to-end check passes
-      24/24 on Supabase; Section~\ref{sec:readlat} gives the latency of each new read path. The M5 search code and the
-      M6 code are merged into \texttt{main}, together with comments (from the earlier grading feedback).
-\item \textbf{Updated to match}: the worksheet's Step~4 and Step~5 now list every page that reads across owners
-      (Section~\ref{sec:worksheet}); the data model shows the new tables (Section~\ref{sec:models}); reproduction
-      commands (Section~\ref{sec:repro}). Sections~\ref{sec:steps}--\ref{sec:discussion} (the ten steps and the write
-      measurements of 10 November) are unchanged.
-\end{itemize}
+\textbf{Revision (28 November 2026).} The instructor noted that search stopped working after sharding and asked for a
+scatter-gather mitigation and a list of every function that no longer works, with how we would fix it on a live
+system. \textbf{Section~\ref{sec:broken} is new}: the broken functions and their fixes, which we implemented, deployed
+on both Supabase shards and measured. The worksheet (Step~4--5) and data model were updated to match; the write
+measurements of 10 November are unchanged.
 \end{minipage}}
 \end{center}
