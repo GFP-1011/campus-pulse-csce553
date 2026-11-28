@@ -158,7 +158,7 @@ def check(n: int) -> dict:
 def reset_activity(n: int) -> None:
     for s in layout(n):
         with connect(s) as c:
-            c.execute("truncate m6.feed_items, m6.likes, m6.post_tags, m6.posts, m6.outbox")
+            c.execute("truncate m6.feed_items, m6.comments, m6.likes, m6.post_tags, m6.posts, m6.outbox")
             c.execute("analyze m6.posts; analyze m6.feed_items")
 
 
@@ -181,7 +181,7 @@ def like_posts(n: int, count: int) -> None:
     print({s: len(r) for s, r in per.items()}, "like targets")
 
 
-FIX_VERSION = 2
+FIX_VERSION = 3
 
 
 def migrate(n: int, batch: int = 1000) -> None:

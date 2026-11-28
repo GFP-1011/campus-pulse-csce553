@@ -1,5 +1,5 @@
 {
- "utc": "2026-11-28T06:51:36Z",
+ "utc": "2026-11-28T07:24:12Z",
  "base": "http://127.0.0.1:8602",
  "results": [
   {
@@ -90,7 +90,17 @@
   {
    "check": "global feed merges shards newest-first",
    "ok": true,
-   "detail": "HTTP 200, total=3005"
+   "detail": "HTTP 200, total=3007"
+  },
+  {
+   "check": "A comments on B's post: comment lives on B's shard",
+   "ok": true,
+   "detail": "HTTP 201, shard_1 comments=1"
+  },
+  {
+   "check": "only the comment's writer can delete it",
+   "ok": true,
+   "detail": "B: HTTP 404, A: HTTP 200"
   },
   {
    "check": "unfollow removes both sides",

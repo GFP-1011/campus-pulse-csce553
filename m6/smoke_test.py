@@ -119,6 +119,14 @@ def main():
     gids = [x["id"] for x in g.get("items", [])]
     check("global feed merges shards newest-first", st == 200 and gids.index(pa["id"]) < gids.index(post["id"])
           and g["total"] >= 2 and not g["partial"], f"HTTP {st}, total={g.get('total')}")
+    st, cm = call("POST", f"/api/messages/{post['id']}/comments", {"body": "comment from A"}, a["token"])
+    with shardctl.connect("shard_1") as c:
+        k1 = c.execute("select count(*) from m6.comments where post_id=%s", (post["id"],)).fetchone()[0]
+    check("A comments on B's post: comment lives on B's shard", st == 201 and k1 == 1, f"HTTP {st}, shard_1 comments={k1}")
+    st_b, _ = call("DELETE", f"/api/messages/{post['id']}/comments/{cm['id']}", None, b["token"])
+    st_a, _ = call("DELETE", f"/api/messages/{post['id']}/comments/{cm['id']}", None, a["token"])
+    check("only the comment's writer can delete it", st_b == 404 and st_a == 200, f"B: HTTP {st_b}, A: HTTP {st_a}")
+
     st, _ = call("DELETE", f"/api/follow/{b['id']}", None, a["token"])
     with shardctl.connect("shard_1") as c:
         f1 = c.execute("select count(*) from m6.followers where followee_id=%s and follower_id=%s", (b["id"], a["id"])).fetchone()[0]

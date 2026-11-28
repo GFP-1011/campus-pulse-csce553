@@ -303,3 +303,37 @@ def test_run_on_applies_statement_timeout_in_one_message(sharded):
     with pytest.raises(psycopg.errors.QueryCanceled):
         run_on("shard_0", "select pg_sleep(0.5)", (), timeout_s=0.1)
     assert run_on("shard_0", "select current_setting('statement_timeout')", ()) == "2s"  # SET LOCAL is in force inside the same message
+
+
+@needs_db
+def test_comments_live_with_the_post_and_only_the_writer_deletes(sharded, people):
+    client, shardctl = sharded
+    a, b = people                       # a on shard_0, b on shard_1
+    p = post(client, b, "what do you think? #comments")
+    r = client.post(f"/api/messages/{p['id']}/comments", json={"body": "first from A"}, headers=a["h"])
+    assert r.status_code == 201 and r.json()["author"]["display_name"].startswith("Shard Person")
+    for i in range(4):
+        client.post(f"/api/messages/{p['id']}/comments", json={"body": f"reply {i}"}, headers=b["h"])
+    with shardctl.connect("shard_1") as c:   # stored on the post's shard, not the commenter's
+        assert c.execute("select count(*) from m6.comments where post_id=%s", (p["id"],)).fetchone()[0] == 5
+    with shardctl.connect("shard_0") as c:
+        assert c.execute("select count(*) from m6.comments where post_id=%s", (p["id"],)).fetchone()[0] == 0
+    page1 = client.get(f"/api/messages/{p['id']}/comments?limit=3", headers=a["h"]).json()
+    page2 = client.get(f"/api/messages/{p['id']}/comments?limit=3&cursor={page1['next_cursor']}", headers=a["h"]).json()
+    bodies = [x["body"] for x in page1["items"] + page2["items"]]
+    assert page1["total"] == 5 and bodies == ["first from A", "reply 0", "reply 1", "reply 2", "reply 3"]
+    assert page1["items"][0]["mine"] and not page1["items"][1]["mine"]
+    # the count travels with the post card (feed, global feed, search)
+    assert client.get(f"/api/messages/{p['id']}", headers=a["h"]).json()["comment_count"] == 5
+    found = client.get("/api/search?q=think", headers=a["h"]).json()["results"]
+    assert next(x for x in found if x["id"] == p["id"])["comment_count"] == 5
+    # only the comment's writer can delete it (not other users, not the post's author)
+    a_comment = page1["items"][0]["id"]
+    assert client.delete(f"/api/messages/{p['id']}/comments/{a_comment}", headers=b["h"]).status_code == 404
+    assert client.delete(f"/api/messages/{p['id']}/comments/{a_comment}", headers=a["h"]).status_code == 200
+    assert client.get(f"/api/messages/{p['id']}/comments", headers=a["h"]).json()["total"] == 4
+    assert client.post(f"/api/messages/{uuid.uuid4()}/comments", json={"body": "x"}, headers=a["h"]).status_code == 404
+    assert client.post(f"/api/messages/{p['id']}/comments", json={"body": ""}, headers=a["h"]).status_code == 422
+    with shardctl.connect("shard_1") as c:   # deleting a post deletes its conversation
+        c.execute("delete from m6.posts where id=%s", (p["id"],))
+        assert c.execute("select count(*) from m6.comments where post_id=%s", (p["id"],)).fetchone()[0] == 0

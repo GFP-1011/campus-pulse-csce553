@@ -44,6 +44,21 @@ create table if not exists m6.outbox (
 );
 create index if not exists outbox_pending on m6.outbox (next_attempt_at) where done_at is null;
 
+-- 2b. Comments live WITH THE POST (author's shard), like likes: a post's
+--     conversation and its count are one-shard reads. The commenter may live on
+--     another shard, so the commenter's name is copied in (no cross-shard FK).
+create table if not exists m6.comments (
+  id             uuid primary key,
+  author_id      uuid not null,                 -- routing column (post's author)
+  post_id        uuid not null,
+  commenter_id   uuid not null,
+  commenter_name text not null,
+  body           text not null check (length(body) between 1 and 1000),
+  created_at     timestamptz not null default now(),
+  foreign key (author_id, post_id) references m6.posts (author_id, id) on delete cascade
+);
+create index if not exists comments_post_created on m6.comments (post_id, created_at, id);
+
 -- 3. Publish: same local transaction as before, plus the author name and one
 --    outbox row describing the remote copies (only when there are any).
 drop function if exists m6.publish_post(uuid, uuid, text, text[]);
@@ -84,14 +99,17 @@ end $$;
 
 -- 4. Post cards: the display fields for a list of post ids that live on this
 --    shard. Likes live with the post, so count(*) and EXISTS are local.
-create or replace function m6.post_cards(p_ids uuid[], p_viewer uuid)
+drop function if exists m6.post_cards(uuid[], uuid);
+create function m6.post_cards(p_ids uuid[], p_viewer uuid)
 returns table (id uuid, author_id uuid, author_name text, body text, created_at timestamptz,
-               updated_at timestamptz, tags text[], like_count bigint, liked_by_me boolean)
+               updated_at timestamptz, tags text[], like_count bigint, liked_by_me boolean,
+               comment_count bigint)
 language sql stable as $$
   select p.id, p.author_id, p.author_name, p.body, p.created_at, p.updated_at,
          coalesce((select array_agg(t.tag order by t.tag) from m6.post_tags t where t.post_id = p.id), '{}'),
          (select count(*) from m6.likes l where l.post_id = p.id),
-         exists (select 1 from m6.likes l where l.post_id = p.id and l.liker_id = p_viewer)
+         exists (select 1 from m6.likes l where l.post_id = p.id and l.liker_id = p_viewer),
+         (select count(*) from m6.comments m where m.post_id = p.id)
   from m6.posts p
   where p.id = any (p_ids);
 $$;
@@ -140,7 +158,7 @@ returns jsonb language sql stable as $$
         select jsonb_agg(jsonb_build_object(
                  'id', c.id, 'author_id', c.author_id, 'author_name', c.author_name, 'body', c.body,
                  'created_at', c.created_at, 'tags', c.tags, 'like_count', c.like_count,
-                 'liked_by_me', c.liked_by_me, 'rank', pg.rank)
+                 'liked_by_me', c.liked_by_me, 'comment_count', c.comment_count, 'rank', pg.rank)
                order by case when p_sort = 'newest' then null else pg.rank end desc nulls last,
                         pg.created_at desc, pg.id desc)
         from page pg
@@ -168,5 +186,5 @@ returns jsonb language sql stable as $$
         from m6.post_cards(array(select id from page), p_viewer) c), '[]'::jsonb));
 $$;
 
-insert into m6.schema_version (id, version) values (1, 2)
+insert into m6.schema_version (id, version) values (1, 3)
 on conflict (id) do update set version = excluded.version, applied_at = now();

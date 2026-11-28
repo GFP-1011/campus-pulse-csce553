@@ -41,3 +41,9 @@ button.link { padding: 0 .2rem; background: none; color: #3156c8; text-decoratio
 .tabs button.active { background: #3156c8; color: white; }
 .warn { color: #8a5a00; background: #fff6dc; border: 1px solid #f1d58a; border-radius: 6px; padding: .4rem .6rem; font-size: .85rem; margin: .5rem 0; }
 .tag { color: #3156c8; font-size: .85rem; margin-right: .3rem; }
+.comments { border-top: 1px solid #edf0f5; margin-top: .8rem; padding-top: .6rem; }
+.comment { padding: .45rem 0; border-bottom: 1px solid #f2f4f8; font-size: .92rem; }
+.comment small { color: #69758a; }
+.comment-form { margin-top: .6rem; }
+.person span { min-width: 0; overflow-wrap: anywhere; }
+.person button { flex-shrink: 0; }

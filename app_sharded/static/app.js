@@ -63,9 +63,11 @@ function postHtml(post) {
       <div>${tags}</div>
       <div class="actions">
         <button data-act="like" data-id="${post.id}" data-author="${post.author_id}" data-liked="${post.liked_by_me}">${post.liked_by_me ? "Unlike" : "Like"} · ${post.like_count}</button>
+        <button data-act="comments" data-id="${post.id}">Comments · <span data-count="${post.id}">${post.comment_count ?? 0}</span></button>
         ${mine ? `<button data-act="edit" data-id="${post.id}">Edit</button>` : ""}
         ${!mine && !state.following.has(post.author_id) ? `<button data-act="follow" data-user="${post.author_id}">Follow</button>` : ""}
       </div>
+      <div class="comments hidden" data-comments="${post.id}"></div>
       ${post.stale ? '<div class="warn">Shown from the feed copy; the author\'s shard did not answer.</div>' : ""}
     </article>`;
 }
@@ -122,6 +124,22 @@ async function loadAll() {
   try { await loadFollowing(); await Promise.all([loadPosts(), searchPeople()]); } catch (error) { toast(error.message); }
 }
 
+// Comments: one list per post, oldest first; only the writer sees Delete.
+async function loadComments(postId, box) {
+  const data = await api(`/api/messages/${postId}/comments?limit=50`);
+  document.querySelectorAll(`[data-count="${postId}"]`).forEach(el => { el.textContent = data.total; });
+  box.innerHTML = data.items.map(c => `
+    <div class="comment"><strong>${escapeHtml(c.author.display_name)}</strong> <small>${new Date(c.created_at).toLocaleString()}</small>
+      ${c.mine ? `<button class="link" data-act="del-comment" data-post="${postId}" data-id="${c.id}">Delete</button>` : ""}
+      <div>${escapeHtml(c.body)}</div></div>`).join("")
+    + (data.total > data.items.length ? `<p class="muted">Showing the first ${data.items.length} of ${data.total}.</p>` : "")
+    + `<form class="inline comment-form" data-post="${postId}"><input name="body" maxlength="1000" required placeholder="Write a comment"><button>Reply</button></form>`;
+}
+
+function commentBoxes(postId) {
+  return document.querySelectorAll(`[data-comments="${postId}"]`);
+}
+
 function findPost(id) {
   return state.posts.find(p => p.id === id);
 }
@@ -148,6 +166,13 @@ document.addEventListener("click", async (event) => {
       if (!body) return;
       await api(`/api/messages/${el.dataset.id}`, { method: "PATCH", body: JSON.stringify({ body }) });
       await refreshLists();
+    } else if (act === "comments") {
+      const box = el.closest("article").querySelector("[data-comments]");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) await loadComments(el.dataset.id, box);
+    } else if (act === "del-comment") {
+      await api(`/api/messages/${el.dataset.post}/comments/${el.dataset.id}`, { method: "DELETE" });
+      for (const box of commentBoxes(el.dataset.post)) if (!box.classList.contains("hidden")) await loadComments(el.dataset.post, box);
     } else if (act === "follow") {
       await api("/api/follow", { method: "POST", body: JSON.stringify({ user_id: el.dataset.user }) });
       await loadFollowing(); await Promise.all([searchPeople(), loadPosts()]); toast("Following");
@@ -161,6 +186,18 @@ document.addEventListener("click", async (event) => {
     } else if (act === "search-page") {
       searchState.page = Number(el.dataset.page); await runSearch();
     }
+  } catch (e) { toast(e.message); }
+});
+
+document.addEventListener("submit", async (event) => {
+  const form = event.target.closest(".comment-form");
+  if (!form) return;
+  event.preventDefault();
+  const body = new FormData(form).get("body").trim();
+  if (!body) return;
+  try {
+    await api(`/api/messages/${form.dataset.post}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+    for (const box of commentBoxes(form.dataset.post)) if (!box.classList.contains("hidden")) await loadComments(form.dataset.post, box);
   } catch (e) { toast(e.message); }
 });
 

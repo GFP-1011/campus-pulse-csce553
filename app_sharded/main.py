@@ -93,6 +93,10 @@ class LikeIn(BaseModel):
     author_id: uuid.UUID | None = None
 
 
+class CommentIn(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+
 class FollowIn(BaseModel):
     user_id: uuid.UUID
 
@@ -163,6 +167,7 @@ def card(row: dict) -> dict:
         "tags": row.get("tags") or [],
         "like_count": int(row.get("like_count") or 0),
         "liked_by_me": bool(row.get("liked_by_me")),
+        "comment_count": int(row.get("comment_count") or 0),
     }
 
 
@@ -387,6 +392,55 @@ def unlike(post_id: uuid.UUID, author_id: uuid.UUID | None = None, user: Current
     with get_router().conn(shard) as c:
         c.execute("delete from m6.likes where post_id = %s and liker_id = %s", (post_id, user.id))
     return {"post_id": post_id, "liked": False}
+
+
+# ---------- comments: they live with the post (author's shard) ----------
+@app.get("/api/messages/{post_id}/comments")
+def list_comments(post_id: uuid.UUID, limit: int = Query(20, ge=1, le=100), cursor: str | None = None,
+                  user: CurrentUser = Depends(current_user)):
+    """Oldest first (a conversation reads top-down), keyset cursor, total. One shard."""
+    shard, _ = locate_post(post_id)
+    after_c, after_id = decode_cursor(cursor)
+    with get_router().conn(shard) as c:
+        rows = c.execute(
+            "select id, post_id, commenter_id, commenter_name, body, created_at from m6.comments "
+            "where post_id = %s and (%s::timestamptz is null or (created_at, id) > (%s, %s)) "
+            "order by created_at, id limit %s", (post_id, after_c, after_c, after_id, limit)).fetchall()
+        total = c.execute("select count(*) as n from m6.comments where post_id = %s", (post_id,)).fetchone()["n"]
+    items = [{"id": str(r["id"]), "post_id": str(r["post_id"]), "body": r["body"],
+              "author": {"id": str(r["commenter_id"]), "display_name": r["commenter_name"]},
+              "created_at": r["created_at"].isoformat(), "mine": r["commenter_id"] == user.id} for r in rows]
+    return {"items": items, "total": total,
+            "next_cursor": encode_cursor(rows[-1]) if len(rows) == limit else None}
+
+
+@app.post("/api/messages/{post_id}/comments", status_code=201)
+def add_comment(post_id: uuid.UUID, p: CommentIn, user: CurrentUser = Depends(current_user)):
+    shard, author = locate_post(post_id)
+    cid = uuid.uuid4()
+    with get_router().conn(shard) as c:
+        try:
+            row = c.execute(
+                "insert into m6.comments (id, author_id, post_id, commenter_id, commenter_name, body) "
+                "values (%s, %s, %s, %s, %s, %s) returning created_at",
+                (cid, author, post_id, user.id, user.display_name, p.body.strip())).fetchone()
+        except psycopg.errors.ForeignKeyViolation:  # post deleted in between
+            raise HTTPException(404, "Post not found")
+    return {"id": str(cid), "post_id": str(post_id), "body": p.body.strip(),
+            "author": {"id": str(user.id), "display_name": user.display_name},
+            "created_at": row["created_at"].isoformat(), "mine": True}
+
+
+@app.delete("/api/messages/{post_id}/comments/{comment_id}")
+def delete_comment(post_id: uuid.UUID, comment_id: uuid.UUID, user: CurrentUser = Depends(current_user)):
+    """Only the person who wrote the comment can delete it."""
+    shard, _ = locate_post(post_id)
+    with get_router().conn(shard) as c:
+        row = c.execute("delete from m6.comments where id = %s and post_id = %s and commenter_id = %s returning id",
+                        (comment_id, post_id, user.id)).fetchone()
+    if row is None:
+        raise HTTPException(404, "Comment not found or not yours")
+    return {"id": str(comment_id), "deleted": True}
 
 
 @app.get("/api/posts/{author_id}/{post_id}")
