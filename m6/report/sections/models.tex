@@ -69,12 +69,12 @@ orange = rows owned by the author; green = copies and follow edges; grey = direc
   bucket = md5(user\_id)[0:8] mod 64 $\to$ bucket\_map $\to$ \texttt{SHARD\_n\_URL}; one pool per shard};
 \node[db=blue!5, below left=9mm and -2.2cm of app] (s0) {\textbf{shard\_0} \ (Supabase project \#1, us-west-2)\\
   users with bucket 0--31 \ \texttt{check users\_belong\_here}\\
-  their sessions, posts, post\_tags, likes,\\ following, followers, feed\_items\\[2pt]
+  their sessions, posts, post\_tags, likes, comments,\\ following, followers, feed\_items, outbox\\[2pt]
   \textbf{+ directory}: user\_directory, bucket\_map};
 \node[db=orange!8, below right=9mm and -2.2cm of app] (s1) {\textbf{shard\_1} \ (Supabase project \#2, us-west-2)\\
   users with bucket 32--63 \ \texttt{check users\_belong\_here}\\
-  their sessions, posts, post\_tags, likes,\\ following, followers, feed\_items\\[2pt]
-  (same \texttt{shard\_schema.sql})};
+  their sessions, posts, post\_tags, likes, comments,\\ following, followers, feed\_items, outbox\\[2pt]
+  (same \texttt{shard\_schema.sql} + \texttt{fix\_shard.sql})};
 \draw[->] (app) -- node[left, font=\tiny, align=right]{login lookup;\\ owner writes} (s0);
 \draw[->] (app) -- node[right, font=\tiny, align=left]{owner writes} (s1);
 \draw[->, dashed, orange!70!black] (s0.east) -- node[above, font=\tiny]{feed copies, written second} (s1.west);
@@ -98,4 +98,16 @@ are written second (and retried) by \texttt{m6.fanout()}.}
 \item \textbf{New central-but-small tables} on shard\_0 only: \texttt{user\_directory} (email uniqueness and
       login lookup) and \texttt{bucket\_map}. They are touched only at registration and login.
 \item \textbf{Fail loudly:} each shard's \texttt{users} table rejects ids from the other shard's buckets.
+\end{itemize}
+
+\noindent\textbf{Added in the revision} (\texttt{m6/sql/fix\_shard.sql}, \texttt{fix\_directory.sql}; Section~\ref{sec:broken}):
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \texttt{comments} live with the post on the author's shard (routed by \texttt{author\_id}, composite foreign key to the
+      post, like \texttt{likes}); the commenter's name is copied in because the commenter may live on the other shard.
+\item \texttt{outbox} on every shard: the second write of a cross-shard operation (feed copies, the other side of a follow)
+      is recorded in the same local transaction as the first and delivered afterwards.
+\item \texttt{posts.author\_name} (the author lives on the same shard) so the full-text document is body + author name, as in M5.
+\item \texttt{user\_directory.display\_name} with a trigram index: the directory becomes the global index for people search.
+\item New post ids are UUID version~8 whose first byte is the author's bucket, so a post id alone routes to its shard.
+\item Per-shard functions for the scatter-gather layer: \texttt{search\_posts}, \texttt{recent\_posts}, \texttt{post\_cards}.
 \end{itemize}

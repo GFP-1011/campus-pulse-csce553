@@ -1,4 +1,4 @@
-\section{What stopped working after sharding, and how we would fix it in production}\label{sec:broken}
+\section{What stopped working after sharding, how we fixed it, and how to ship it in production}\label{sec:broken}
 
 The ten steps moved every \emph{write} to the owner's shard, and every per-user read (my session, my feed,
 my posts, one post) is still a one-shard query. Every read that is \emph{not} keyed by one owner now has no
@@ -171,6 +171,47 @@ scatter layer, which used four round trips per shard.}\label{tab:reads}
       shard\_0). In production the scatter paths would get their own connection pool and a short cache for the
       first page of popular queries, so they cannot starve one-shard reads.
 \end{itemize}
+
+\subsection{Functions that sharding makes harder to add later}\label{sec:later}
+Campus Pulse does not offer the functions below yet, but a live business would need them soon, and each one now
+touches more than one database. We list them so that the next feature does not break the way search did.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Future functions that cross shards, and the fix we would use.}\label{tab:later}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Function} & \textbf{Why it is harder now} & \textbf{Fix} \\
+\midrule
+\textbf{Change display name} &
+  The name is copied into the directory (shard\_0), into the author's posts (same shard) and into every comment the
+  user wrote, which can be on any shard. &
+  Update the user row and write one \texttt{renamed} outbox row; workers update the directory and each shard's
+  comments (indexed by \texttt{commenter\_id}). Or stop copying names into comments and look them up in the directory
+  at read time, one batched query per page. \\
+\textbf{Delete an account} &
+  The user's own shard can cascade, but their likes, comments and follow edges on posts and users of the
+  other shard, and the feed copies of their posts, are on other databases with no foreign key. &
+  Mark the directory row deleted first (login and search stop at once), delete the owner's rows locally, then an
+  outbox \texttt{user\_deleted} event to every shard removes the rest; the reconciler sweeps leftovers. \\
+\textbf{Delete a post} &
+  The post, its tags, likes and comments cascade on one shard; the followers' feed copies are elsewhere. &
+  Nothing breaks for readers: the feed already reads each card from the author's shard and skips missing posts.
+  An outbox event removes the copies later to reclaim space. \\
+\textbf{Unique @handles} & Uniqueness can only be checked where all handles are. &
+  Same pattern as email: reserve the handle in the directory first, then write the user row. \\
+\textbf{Add a third shard} &
+  Rows must move, and the API reads \texttt{bucket\_map} only at start-up. &
+  Move whole buckets (64 never change): copy a bucket's rows to the new shard, briefly block writes to that bucket,
+  copy the tail, switch its \texttt{bucket\_map} row, delete the old copy. The API must reload the map when its
+  version changes (today it needs a restart). \\
+\textbf{Celebrity accounts} &
+  One post by an account with $10^5$ followers is $10^5$ feed copies across all shards. &
+  Hybrid feed: no copies for accounts above a follower threshold; the home feed merges the copied items with a
+  scatter read of those few accounts' recent posts. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Shipping the fixes on a live system}\label{sec:rollout}
 The fixes would be rolled out one read path at a time, starting with search and the global feed (the paths the feedback

@@ -71,15 +71,19 @@ Registration (\texttt{INSERT user\_directory} + \texttt{INSERT users}) is rarer 
       (lecture slide 50) instead of copying to $10^5$ feeds.
 \end{itemize}
 
-\subsection*{Step 4 · Find the pages that read across owners}
+\subsection*{Step 4 · Find the pages that read across owners \normalfont\small(revised 28 Nov: our first version listed only the first three rows)}
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{3.2cm}>{\raggedright}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{3.0cm}>{\raggedright}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Page & Rows it needs live on\dots & Fix \\
 \midrule
-Home feed & posts of everyone I follow (every shard) & $\boxtimes$~copy a small row (\texttt{feed\_items}: id, author, 80-char preview) to the reader's shard, written second, retried \\
+Home feed & posts of everyone I follow (every shard) & $\boxtimes$~copy a small row (\texttt{feed\_items}: id, author) to the reader's shard, written second through the outbox; the current body and counts are read from each author's shard in one batched query per shard \\
 ``Who I follow'' / ``my followers'' & my follow edges & $\boxtimes$~copy: \texttt{following} on my shard, \texttt{followers} on theirs \\
-Post search (M5) & posts on every shard & $\boxtimes$~ask every shard and combine (or a separate search index) \\
+Post search (M5) & posts on every shard & $\boxtimes$~ask every shard and combine (scatter-gather: top-$k$ per shard, merge by rank) \\
+Campus feed (newest posts) & posts on every shard & $\boxtimes$~ask every shard and combine (merge by \texttt{(created\_at, id)}, sum the totals) \\
+People search & users on every shard & $\boxtimes$~a global index: names in the directory on shard\_0 \\
+Like counts, ``liked by me'', comment counts in any list & likes and comments on each author's shard & $\boxtimes$~keep them with the post, so they come back with the post from its shard \\
+Campus totals (users, posts) & every shard & $\boxtimes$~ask every shard and add \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -101,7 +105,9 @@ Table & Lives on & Routed by & New column needed? \\
 \texttt{following} & follower's shard & \texttt{follower\_id} & replaces \texttt{friendships} \\
 \texttt{followers} & followee's shard & \texttt{followee\_id} & new table (other side) \\
 \texttt{feed\_items} & reader's shard & \texttt{owner\_id} & new table (copy) \\
-\texttt{user\_directory} & directory (shard\_0) & \texttt{email} & new table \\
+\texttt{comments} & post author's shard & \texttt{author\_id} & new table (revision) \\
+\texttt{outbox} & shard of the first write & -- & new table (revision) \\
+\texttt{user\_directory} & directory (shard\_0) & \texttt{email} & new table; + \texttt{display\_name} \\
 \texttt{bucket\_map} & directory (shard\_0) & \texttt{bucket} & new table (64 rows) \\
 \bottomrule
 \end{tabular}

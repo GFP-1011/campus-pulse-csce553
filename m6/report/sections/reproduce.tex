@@ -12,6 +12,12 @@ m6/serve.sh 2 2 8602 & python m6/smoke_test.py   # functional check of Steps 9-1
 python m6/report/build.py              # figures + tables from m6/results/*.json
 cd m6/report && latexmk -pdf main.tex
 # manual steps: python m6/shardctl.py setup|seed|check --shards 2 ; m6/serve.sh 2 6 8600
+# --- revision (Section 7) ---
+python m6/shardctl.py migrate --shards 2           # additive schema v3 on both shards (search, outbox, comments, directory)
+m6/serve.sh 2 2 8602 & python m6/smoke_test.py http://127.0.0.1:8602 smoke-S2-fixes.json   # 24 checks
+python m6/read_paths.py seed --posts 3000          # posts for the read-path measurement
+python m6/read_paths.py run --steps 1,8,32 --seconds 20 && python m6/report/build_reads.py
+M6_TEST_SHARD_0_URL=... M6_TEST_SHARD_1_URL=... pytest -q tests/test_sharded.py   # two disposable local Postgres 17
 \end{lstlisting}
 Raw evidence in \texttt{m6/results/}: per-request CSVs (\texttt{*.requests.csv}), 1~Hz wait-event samples
 (\texttt{*.dbwait.csv}), API CPU (\texttt{*.apicpu.csv}), per-stage JSON with database deltas, \texttt{summary.csv},
