@@ -24,6 +24,24 @@ def shard_bucket(user_id: uuid.UUID | str) -> int:
     return int(hashlib.md5(str(user_id).encode()).hexdigest()[:8], 16) % N_BUCKETS
 
 
+def new_post_id(author_id: uuid.UUID | str) -> uuid.UUID:
+    """A post id that routes by itself: UUID version 8 whose first byte is the
+    author's bucket. Older posts are random version-4 ids; `post_bucket` returns
+    None for them and the caller finds them by asking every shard."""
+    b = bytearray(os.urandom(16))
+    b[0] = shard_bucket(author_id)
+    b[6] = (b[6] & 0x0F) | 0x80   # version 8 (custom layout)
+    b[8] = (b[8] & 0x3F) | 0x80   # RFC 4122 variant
+    return uuid.UUID(bytes=bytes(b))
+
+
+def post_bucket(post_id: uuid.UUID | str) -> int | None:
+    u = post_id if isinstance(post_id, uuid.UUID) else uuid.UUID(str(post_id))
+    if u.version == 8 and u.bytes[0] < N_BUCKETS:
+        return u.bytes[0]
+    return None
+
+
 def _pool_url(url: str) -> str:
     # Supabase transaction pooler (port 6543): many app clients share the
     # project's server connections; every statement here is autocommit.
@@ -59,6 +77,11 @@ class Router:
 
     def shard_for(self, user_id: uuid.UUID | str) -> str:
         return self.bucket_map[shard_bucket(user_id)]
+
+    def shard_for_post(self, post_id: uuid.UUID | str) -> str | None:
+        """The post's shard from its id alone, or None for a legacy (v4) id."""
+        b = post_bucket(post_id)
+        return None if b is None else self.bucket_map[b]
 
     @contextmanager
     def conn(self, shard: str):
