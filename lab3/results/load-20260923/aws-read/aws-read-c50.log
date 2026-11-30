@@ -1,0 +1,19 @@
+warmup 10.0s  measure 60.0s  c=50  http://3.145.34.242/api/messages
+{
+  "label": "aws-read-c50",
+  "started_utc": "2026-09-23T16:56:10.289208+00:00",
+  "ended_utc": "2026-09-23T16:57:11.867325+00:00",
+  "mean_ms": 1826.335,
+  "env_note": "http://3.145.34.242",
+  "concurrency": 50,
+  "duration_s": 61.577,
+  "attempts": 1666,
+  "successes": 1666,
+  "errors": 0,
+  "rps_success": 27.055,
+  "p50_ms": 1789.33,
+  "p95_ms": 2223.25,
+  "p99_ms": 2797.89,
+  "max_ms": 3532.68,
+  "error_rate": 0.0
+}

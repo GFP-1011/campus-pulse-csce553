@@ -1,0 +1,23 @@
+{
+  "source": "local-api.log",
+  "exception_class": "psycopg.OperationalError",
+  "confirmed_error": "EMAXCONNSESSION: max clients reached in session mode; max clients are limited to pool_size: 15",
+  "matching_log_lines": 211,
+  "note": "Logs include warmup and multiple connection attempts; log count is not failed request count.",
+  "statuses_by_stage": {
+    "local-read-c1.requests": {
+      "200": 141
+    },
+    "local-read-c16.requests": {
+      "200": 1338,
+      "500": 157
+    },
+    "local-read-c4.requests": {
+      "200": 538
+    },
+    "local-read-c8.requests": {
+      "200": 1070,
+      "500": 24
+    }
+  }
+}

@@ -1,0 +1,11 @@
+PASS GET /health: 200
+PASS GET /ready: 200
+PASS POST /api/auth/register: 201
+PASS POST /api/auth/logout: 200
+PASS POST /api/auth/login: 200
+PASS GET /api/messages: 200
+PASS POST /api/messages: 201
+PASS PATCH /api/messages/3345: 200
+PASS POST /api/messages/3345/like: 200
+PASS POST /api/messages/3345/like: 200
+PASS deployment business flow; private state saved for reboot verification

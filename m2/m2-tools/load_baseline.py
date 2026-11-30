@@ -111,13 +111,14 @@ def main() -> int:
     p.add_argument("--write-path", default="")
     p.add_argument("--write-body", default="")
     args = p.parse_args()
-    if not 1 <= args.concurrency <= 32:
-        p.error("concurrency must be between 1 and 32")
+    if not 1 <= args.concurrency <= 250:
+        p.error("concurrency must be between 1 and 250")
     if not 0 < args.duration <= 60 or not 0 <= args.warmup <= 10:
         p.error("measurement must be (0,60] seconds; warmup must be [0,10]")
     if not 0 <= args.mix <= 1 or not 0 < args.timeout <= 90:
         p.error("invalid mix or timeout")
-    if not args.no_auth and not args.token:
+    public_health = args.path in ("/health", "health") and args.method.upper() == "GET" and args.mix == 0
+    if not args.no_auth and not args.token and not public_health:
         p.error("set M2_TOKEN for authenticated workloads")
 
     base = args.base.rstrip("/")
@@ -235,4 +236,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-    

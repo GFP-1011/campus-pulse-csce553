@@ -1,0 +1,32 @@
+                                                                                                                                            
+    0[||||||||||||                                             17.6%] Tasks: 34, 65 thr, 114 kthr; 2 running                                
+    1[|||||||||||                                              17.2%] Load average: 0.07 0.02 0.00                                          
+  Mem[|||||||||||||||||||||||||||||||||||||||||||         289M/1.79G] Uptime: 16:52:57                                                      
+  Swp[                                                         0K/0K]                                                                       
+                                                                                                                                            
+  [Main] [I/O]                                                                                                                              
+    PID USER       PRI  NI  VIRT   RES   SHR S  CPU%▽MEM%   TIME+  Command                                                                  
+   6144 ubuntu      20   0  566M 89488 26844 S   6.0  4.8  0:02.69 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+   6145 ubuntu      20   0  566M 89488 26844 R   6.0  4.8  0:02.70 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+    975 ubuntu      20   0  566M 89488 26844 R   5.0  4.8  0:02.91 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+   6146 ubuntu      20   0  566M 89488 26844 S   5.0  4.8  0:02.48 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+    531 ubuntu      20   0  566M 89488 26844 R   4.0  4.8  1:19.41 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+   6147 ubuntu      20   0  566M 89488 26844 S   2.0  4.8  0:02.65 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+    858 ubuntu      20   0  566M 89488 26844 S   0.0  4.8  0:00.00 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+    872 ubuntu      20   0  566M 89488 26844 S   0.0  4.8  0:00.00 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+    873 ubuntu      20   0  566M 89488 26844 S   0.0  4.8  0:00.00 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+    874 ubuntu      20   0  566M 89488 26844 S   0.0  4.8  0:00.00 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+    875 ubuntu      20   0  566M 89488 26844 S   0.0  4.8  0:00.00 /var/www/myapp/.venv/bin/python3 /var/www/myapp/.venv/bin/uvicorn app.mai
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+F1Help  F2Setup F3SearchF4FilterF5Tree  F6SortByF7Nice -F8Nice +F9Kill  F10Quit                                                             

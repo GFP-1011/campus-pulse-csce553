@@ -1,0 +1,23 @@
+{
+  "label": "small-stats-one-c4",
+  "scale": "small",
+  "schema": "m4_small_20260928",
+  "kind": "stats-one",
+  "tables": 3,
+  "result_count": 1,
+  "concurrency": 4,
+  "start_utc": "2026-09-28T17:37:40.061197+00:00",
+  "duration_s": 60.46263840934262,
+  "warmup_s": 10,
+  "measurement_target_s": 60,
+  "attempts": 401,
+  "successes": 401,
+  "rps_success": 6.632194865284575,
+  "mean_ms": 601.6773967051465,
+  "p50_ms": 525.7639149203897,
+  "p95_ms": 840.7657351344824,
+  "p99_ms": 861.3715232349932,
+  "error_rate": 0.0,
+  "mean_response_bytes": 350.9501246882793,
+  "stop": false
+}

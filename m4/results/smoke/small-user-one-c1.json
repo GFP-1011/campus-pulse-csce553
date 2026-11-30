@@ -1,0 +1,23 @@
+{
+  "label": "small-user-one-c1",
+  "scale": "small",
+  "schema": "m4_small_20260928",
+  "kind": "user-one",
+  "tables": 1,
+  "result_count": 1,
+  "concurrency": 1,
+  "start_utc": "2026-09-28T17:12:04.788000+00:00",
+  "duration_s": 1.1461383802816272,
+  "warmup_s": 0.0,
+  "measurement_target_s": 1.0,
+  "attempts": 3,
+  "successes": 3,
+  "rps_success": 2.6174849840233474,
+  "mean_ms": 381.94061536341906,
+  "p50_ms": 381.05638418346643,
+  "p95_ms": 383.7603396270424,
+  "p99_ms": 384.00069122202694,
+  "error_rate": 0.0,
+  "mean_response_bytes": 80.66666666666667,
+  "stop": false
+}

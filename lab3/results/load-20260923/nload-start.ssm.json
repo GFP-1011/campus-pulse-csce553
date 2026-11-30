@@ -1,0 +1,22 @@
+{
+  "CommandId": "4dc8afb6-df2b-4543-8e3d-8d6f8eaa27b7",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 nload-start",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T16:55:54.440Z",
+  "ExecutionElapsedTime": "PT2.031S",
+  "ExecutionEndDateTime": "2026-09-23T16:55:56.440Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "active\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "Running as unit: lab3-nload.service; invocation ID: 9e475701120e4310b4e7623621f7d708\n",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

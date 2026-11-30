@@ -1,0 +1,19 @@
+warmup 10.0s  measure 60.0s  c=4  http://127.0.0.1:8010/api/messages
+{
+  "label": "local-read-c4",
+  "started_utc": "2026-09-28T05:32:55.034125+00:00",
+  "ended_utc": "2026-09-28T05:33:55.430324+00:00",
+  "mean_ms": 447.446,
+  "env_note": "http://127.0.0.1:8010",
+  "concurrency": 4,
+  "duration_s": 60.396,
+  "attempts": 538,
+  "successes": 538,
+  "errors": 0,
+  "rps_success": 8.908,
+  "p50_ms": 461.83,
+  "p95_ms": 501.92,
+  "p99_ms": 525.54,
+  "max_ms": 896.23,
+  "error_rate": 0.0
+}

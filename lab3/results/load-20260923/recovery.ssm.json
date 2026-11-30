@@ -1,0 +1,22 @@
+{
+  "CommandId": "35127e04-aacc-4f29-b36e-8d837d045d1f",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 recovery",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T17:00:46.794Z",
+  "ExecutionElapsedTime": "PT1M34.472S",
+  "ExecutionEndDateTime": "2026-09-23T17:02:20.794Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "2026-09-23T17:00:46Z\n{\"status\":\"ok\",\"database\":\"ok\"}MainPID=6506\nActiveEnterTimestamp=Wed 2026-09-23 17:02:17 UTC\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "curl: (22) The requested URL returned error: 502\ncurl: (22) The requested URL returned error: 502\n",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

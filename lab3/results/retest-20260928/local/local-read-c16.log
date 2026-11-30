@@ -1,0 +1,20 @@
+warmup 10.0s  measure 60.0s  c=16  http://127.0.0.1:8010/api/messages
+{
+  "label": "local-read-c16",
+  "started_utc": "2026-09-28T05:36:17.422546+00:00",
+  "ended_utc": "2026-09-28T05:37:18.476755+00:00",
+  "mean_ms": 645.874,
+  "env_note": "http://127.0.0.1:8010",
+  "concurrency": 16,
+  "duration_s": 61.054,
+  "attempts": 1495,
+  "successes": 1338,
+  "errors": 157,
+  "rps_success": 21.915,
+  "p50_ms": 532.31,
+  "p95_ms": 1497.31,
+  "p99_ms": 1653.42,
+  "max_ms": 1974.14,
+  "error_rate": 0.105
+}
+STOP RULE: error_rate > 10%

@@ -1,0 +1,16 @@
+platform,milestone,date_utc,label,concurrency,attempts,successes,rps_success,mean_ms,p99_ms,error_pct,source_csv
+Render,M2,2026-09-09,H-read-c1,1,324,324,5.382,185.774,304.59,0.0,m2/results/summary.csv
+Render,M2,2026-09-09,H-read-c4,4,447,447,7.401,539.042,798.36,0.0,m2/results/summary.csv
+Render,M2,2026-09-09,H-read-c8,8,411,411,6.749,1176.648,1701.13,0.0,m2/results/summary.csv
+Render,M2,2026-09-09,H-read-c16,16,377,377,6.051,2612.112,3897.5,0.0,m2/results/summary.csv
+Render,M2,2026-09-09,H-read-c32,32,405,405,6.289,4936.173,8384.65,0.0,m2/results/summary.csv
+Local,M2,2026-09-09,L-read-c1,1,157,157,2.616,382.134,412.92,0.0,m2/results/summary.csv
+Local,M2,2026-09-09,L-read-c4,4,594,594,9.851,405.187,482.05,0.0,m2/results/summary.csv
+Local,M2,2026-09-09,L-read-c8,8,1251,1251,20.712,384.934,494.49,0.0,m2/results/summary.csv
+Local,M2,2026-09-09,L-read-c16,16,1885,1885,31.167,511.173,724.58,0.0,m2/results/summary.csv
+Local,M2,2026-09-09,L-read-c32,32,1906,1906,31.274,1015.011,1724.79,0.0,m2/results/summary.csv
+AWS EC2,M3,2026-09-23,aws-read-c5,5,699,699,11.582,430.973,509.74,0.0,lab3/results/load-20260923/aws-read/summary.csv
+AWS EC2,M3,2026-09-23,aws-read-c50,50,1666,1666,27.055,1826.335,2797.89,0.0,lab3/results/load-20260923/aws-read/summary.csv
+AWS EC2,M3,2026-09-23,aws-read-c250,250,500,0,0.0,30027.135,30034.29,100.0,lab3/results/load-20260923/aws-read/summary.csv
+Render,M3,2026-09-23,render-read-c5,5,418,418,6.898,722.272,1094.92,0.0,lab3/results/load-20260923/render-read/summary.csv
+Render,M3,2026-09-23,render-read-c50,50,392,365,5.448,8141.289,16054.85,6.887755102040816,lab3/results/load-20260923/render-read/summary.csv

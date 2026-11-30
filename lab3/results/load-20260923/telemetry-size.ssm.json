@@ -1,0 +1,22 @@
+{
+  "CommandId": "c302aadd-a220-4f20-89ea-1d9615def258",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 telemetry-size",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T17:00:47.662Z",
+  "ExecutionElapsedTime": "PT0.036S",
+  "ExecutionEndDateTime": "2026-09-23T17:00:47.662Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "88835\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "Failed to stop lab3-os-sampler.service: Unit lab3-os-sampler.service not loaded.\nFailed to stop lab3-htop.service: Unit lab3-htop.service not loaded.\nFailed to stop lab3-nload.service: Unit lab3-nload.service not loaded.\n",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

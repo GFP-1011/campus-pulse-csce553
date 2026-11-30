@@ -1,0 +1,22 @@
+{
+  "CommandId": "5882536c-2e5f-4e93-b92c-202d84719609",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 pool-mode",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T17:32:40.798Z",
+  "ExecutionElapsedTime": "PT0.746S",
+  "ExecutionEndDateTime": "2026-09-23T17:32:40.798Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "{'db_host_is_pooler': True, 'db_port': 5432, 'sqlalchemy_pool_class': 'QueuePool', 'pool_size': 5, 'max_overflow': 10, 'pool_timeout_seconds': 30.0}\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

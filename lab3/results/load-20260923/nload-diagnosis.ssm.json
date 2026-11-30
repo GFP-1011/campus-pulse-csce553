@@ -1,0 +1,22 @@
+{
+  "CommandId": "acc15ac7-4b25-4843-861e-55212bd1963a",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 nload-diagnosis",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T16:55:12.713Z",
+  "ExecutionElapsedTime": "PT0.009S",
+  "ExecutionEndDateTime": "2026-09-23T16:55:12.713Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "Script started on 2026-09-23 16:53:59+00:00 [COMMAND=\"stty rows 32 cols 140; TERM=xterm-256color nload -t 1000 -u B -U M ens5\" <not executed on terminal>]\nCould not retrieve home directory.\r\n\nScript done on 2026-09-23 16:53:59+00:00 [COMMAND_EXIT_CODE=\"1\"]\nCould not retrieve home directory.\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

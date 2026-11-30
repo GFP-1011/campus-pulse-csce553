@@ -1,0 +1,22 @@
+{
+  "CommandId": "a81e05e1-4ba7-4a9e-a91f-e32872597772",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 prepare",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T16:53:58.949Z",
+  "ExecutionElapsedTime": "PT1.941S",
+  "ExecutionEndDateTime": "2026-09-23T16:53:59.949Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "2026-09-23T16:53:59Z\naarch64\n2\n               total        used        free      shared  buff/cache   available\nMem:            1835         442         645           0         905        1392\nSwap:              0           0           0\nhtop 3.3.0\n{\"pool_size\": 5, \"max_overflow\": 10, \"pool_timeout_s\": 30.0, \"counts\": {\"users\": 8, \"posts\": 3345, \"likes\": 10}}\nef08bf5d541ced1ab1daf2fa99eee278eb475c5911380504b1b341f571cb8550  /root/lab3-release/app.tar.gz\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "Running as unit: lab3-os-sampler.service; invocation ID: fadfbb4632cd4002acbc19e2986076c1\nRunning as unit: lab3-htop.service; invocation ID: 30bbab896f2b4ed598938ae4701440d5\nRunning as unit: lab3-nload.service; invocation ID: 0ae0ca3d5a7f4d70842b33385545097f\n",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

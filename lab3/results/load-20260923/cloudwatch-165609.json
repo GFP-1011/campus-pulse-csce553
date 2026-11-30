@@ -1,0 +1,288 @@
+{
+  "retrieved_utc": "2026-09-23T16:56:09.019378+00:00",
+  "queries": [
+    {
+      "Id": "cpu_avg",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EC2",
+          "MetricName": "CPUUtilization",
+          "Dimensions": [
+            {
+              "Name": "InstanceId",
+              "Value": "i-0890ea882b0d73626"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Average"
+      },
+      "ReturnData": true
+    },
+    {
+      "Id": "cpu_max",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EC2",
+          "MetricName": "CPUUtilization",
+          "Dimensions": [
+            {
+              "Name": "InstanceId",
+              "Value": "i-0890ea882b0d73626"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Maximum"
+      },
+      "ReturnData": true
+    },
+    {
+      "Id": "net_in",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EC2",
+          "MetricName": "NetworkIn",
+          "Dimensions": [
+            {
+              "Name": "InstanceId",
+              "Value": "i-0890ea882b0d73626"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Sum"
+      },
+      "ReturnData": true
+    },
+    {
+      "Id": "net_out",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EC2",
+          "MetricName": "NetworkOut",
+          "Dimensions": [
+            {
+              "Name": "InstanceId",
+              "Value": "i-0890ea882b0d73626"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Sum"
+      },
+      "ReturnData": true
+    },
+    {
+      "Id": "credit_balance",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EC2",
+          "MetricName": "CPUCreditBalance",
+          "Dimensions": [
+            {
+              "Name": "InstanceId",
+              "Value": "i-0890ea882b0d73626"
+            }
+          ]
+        },
+        "Period": 300,
+        "Stat": "Minimum"
+      },
+      "ReturnData": true
+    },
+    {
+      "Id": "credit_usage",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EC2",
+          "MetricName": "CPUCreditUsage",
+          "Dimensions": [
+            {
+              "Name": "InstanceId",
+              "Value": "i-0890ea882b0d73626"
+            }
+          ]
+        },
+        "Period": 300,
+        "Stat": "Sum"
+      },
+      "ReturnData": true
+    },
+    {
+      "Id": "disk_read",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EBS",
+          "MetricName": "VolumeReadOps",
+          "Dimensions": [
+            {
+              "Name": "VolumeId",
+              "Value": "vol-0d2555cd7a839d6e4"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Sum"
+      },
+      "ReturnData": true
+    },
+    {
+      "Id": "disk_write",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/EBS",
+          "MetricName": "VolumeWriteOps",
+          "Dimensions": [
+            {
+              "Name": "VolumeId",
+              "Value": "vol-0d2555cd7a839d6e4"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Sum"
+      },
+      "ReturnData": true
+    }
+  ],
+  "MetricDataResults": [
+    {
+      "Id": "cpu_avg",
+      "Label": "AWS/EC2 i-0890ea882b0d73626 CPUUtilization Average 60",
+      "Timestamps": [
+        "2026-09-23T12:50:00-04:00",
+        "2026-09-23T12:54:00-04:00",
+        "2026-09-23T12:55:00-04:00"
+      ],
+      "Values": [
+        0.22502924179097467,
+        5.266666666666667,
+        14.916666666666666
+      ],
+      "StatusCode": "Complete"
+    },
+    {
+      "Id": "cpu_max",
+      "Label": "AWS/EC2 i-0890ea882b0d73626 CPUUtilization Maximum 60",
+      "Timestamps": [
+        "2026-09-23T12:50:00-04:00",
+        "2026-09-23T12:54:00-04:00",
+        "2026-09-23T12:55:00-04:00"
+      ],
+      "Values": [
+        0.24178352870554098,
+        5.266666666666667,
+        14.916666666666666
+      ],
+      "StatusCode": "Complete"
+    },
+    {
+      "Id": "net_in",
+      "Label": "AWS/EC2 i-0890ea882b0d73626 NetworkIn",
+      "Timestamps": [
+        "2026-09-23T12:50:00-04:00",
+        "2026-09-23T12:54:00-04:00",
+        "2026-09-23T12:55:00-04:00"
+      ],
+      "Values": [
+        19053.0,
+        9553673.0,
+        18896751.0
+      ],
+      "StatusCode": "Complete"
+    },
+    {
+      "Id": "net_out",
+      "Label": "AWS/EC2 i-0890ea882b0d73626 NetworkOut",
+      "Timestamps": [
+        "2026-09-23T12:50:00-04:00",
+        "2026-09-23T12:54:00-04:00",
+        "2026-09-23T12:55:00-04:00"
+      ],
+      "Values": [
+        13349.0,
+        7542178.0,
+        14925888.0
+      ],
+      "StatusCode": "Complete"
+    },
+    {
+      "Id": "credit_balance",
+      "Label": "AWS/EC2 i-0890ea882b0d73626 CPUCreditBalance",
+      "Timestamps": [
+        "2026-09-23T12:48:00-04:00",
+        "2026-09-23T12:53:00-04:00"
+      ],
+      "Values": [
+        397.7325033,
+        399.30795925
+      ],
+      "StatusCode": "Complete"
+    },
+    {
+      "Id": "credit_usage",
+      "Label": "AWS/EC2 i-0890ea882b0d73626 CPUCreditUsage",
+      "Timestamps": [
+        "2026-09-23T12:48:00-04:00",
+        "2026-09-23T12:53:00-04:00"
+      ],
+      "Values": [
+        0.022566966666666667,
+        0.42721071666666666
+      ],
+      "StatusCode": "Complete"
+    },
+    {
+      "Id": "disk_read",
+      "Label": "AWS/EBS vol-0d2555cd7a839d6e4 VolumeReadOps",
+      "Timestamps": [
+        "2026-09-23T12:48:00-04:00",
+        "2026-09-23T12:49:00-04:00",
+        "2026-09-23T12:50:00-04:00",
+        "2026-09-23T12:51:00-04:00",
+        "2026-09-23T12:52:00-04:00",
+        "2026-09-23T12:53:00-04:00",
+        "2026-09-23T12:54:00-04:00",
+        "2026-09-23T12:55:00-04:00"
+      ],
+      "Values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        45.0,
+        2.0
+      ],
+      "StatusCode": "Complete"
+    },
+    {
+      "Id": "disk_write",
+      "Label": "AWS/EBS vol-0d2555cd7a839d6e4 VolumeWriteOps",
+      "Timestamps": [
+        "2026-09-23T12:48:00-04:00",
+        "2026-09-23T12:49:00-04:00",
+        "2026-09-23T12:50:00-04:00",
+        "2026-09-23T12:51:00-04:00",
+        "2026-09-23T12:52:00-04:00",
+        "2026-09-23T12:53:00-04:00",
+        "2026-09-23T12:54:00-04:00",
+        "2026-09-23T12:55:00-04:00"
+      ],
+      "Values": [
+        21.0,
+        12.0,
+        13.0,
+        29.0,
+        12.0,
+        23.0,
+        23.0,
+        110.0
+      ],
+      "StatusCode": "Complete"
+    }
+  ],
+  "Messages": []
+}

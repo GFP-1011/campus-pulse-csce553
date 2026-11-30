@@ -1,0 +1,19 @@
+warmup 10.0s  measure 60.0s  c=4  https://campus-pulse-csce553.onrender.com/api/messages
+{
+  "label": "render-read-c4",
+  "started_utc": "2026-09-28T05:46:27.173417+00:00",
+  "ended_utc": "2026-09-28T05:47:27.663780+00:00",
+  "mean_ms": 617.155,
+  "env_note": "https://campus-pulse-csce553.onrender.com",
+  "concurrency": 4,
+  "duration_s": 60.49,
+  "attempts": 391,
+  "successes": 391,
+  "errors": 0,
+  "rps_success": 6.464,
+  "p50_ms": 588.72,
+  "p95_ms": 794.6,
+  "p99_ms": 1323.65,
+  "max_ms": 5612.07,
+  "error_rate": 0.0
+}

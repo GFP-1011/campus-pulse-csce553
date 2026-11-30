@@ -1,0 +1,42 @@
+{
+  "captured_utc": "2026-10-14T17:27:03.988433+00:00",
+  "python": "3.13.5",
+  "platform": "Linux-6.8.0-55-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "logical_cpus": 32,
+  "postgres_version": "17.6",
+  "database_bytes": 362597523,
+  "schema": "m4_million_20261014",
+  "application_pool_size": 3,
+  "application_max_overflow": 0,
+  "baseline_commit": "7cd8ea8adee8782bec3ecf62581234587dfa5bb9",
+  "packages": {
+    "fastapi": "0.141.1",
+    "SQLAlchemy": "2.0.52",
+    "psycopg": "3.3.4",
+    "uvicorn": "0.52.4"
+  },
+  "source_sha256": {
+    "app/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "app/api.py": "3a0628e57a210496cff2fe00c8ddb68644df013dbd66337d4a36ecd98cd7efdf",
+    "app/auth.py": "3bbfb55f42ea9eadc2552140b826bd386ca8e02cadaea38aba8d1be59e3eee69",
+    "app/check_db.py": "706bcf538e140663fa59ec0cd97d7060a024c6ce5e9c18fbe0aeb475fb58e6ec",
+    "app/config.py": "88e143bf1dd833f33bff974080aeb860e4437a98e3e2f9dc11808ff02a3d9bcc",
+    "app/database.py": "a6b953d7fefafc7f11f5acf47ac7584d99f090dbe47635cfa6f6077448c9b607",
+    "app/m4_api.py": "e5b86d75edc5e62c9d16fa7c8a8cc7522dd00669bef2fb9cd30be69cebc790d1",
+    "app/main.py": "a468b7dd4ba07e309690406ef2c83dcebbba724fc8e87fbd39708556b413b29d",
+    "app/models.py": "4f0a74fbf3b3e04cb48efc2efb4f370c970d14111d5d0bff969ea0e015aa5039",
+    "app/schemas.py": "16711b027bd7d265ba98742a26f3451b1b60fab916babeca853e33c12c7bfd53",
+    "app/seed.py": "f3418201e8a508d04ec9f0484f33919a4791be58712941e161caff2525dcd515",
+    "m4/__init__.py": "63080e53e9fbb18e1a62f9ff9f575792d8092fcda4fab296e1ecd6506ff4bd8d",
+    "m4/environment.py": "8809cb9a15e80d52ad7f1ea52565e78540217915352050fe991d844b904b823a",
+    "m4/explain.py": "70354c37a2c9643e980c9caac98ab8f5ab78c1250cf11c5eb641626f287b36db",
+    "m4/indexes.py": "c162829321b9c27ed792628bdc3abaf8eabc9d0452cfb77d9ecb2cee4718335f",
+    "m4/load.py": "68b922a4e026998f6fa896792eddee400bf5d1325b2d18c48715a4787024c501",
+    "m4/popular_plan.py": "3d2706c4d131c1275ee18d4033bf739d79e4c9e223419e0b49c35efda327d098",
+    "m4/run_local.py": "42ad02a2cd5c5eea20bfce145bd6f983a7a5360eb65fed87407da5a8ebe3093d",
+    "m4/seed.py": "f6434a08743aeff60b3c12a30bae8b471962fcdae282fb5d888214949822d376",
+    "m4/summarize.py": "0295b53b76acab9e4c4791c354effe26b19a9a2c98a8aaef9f19649a9246b8a4",
+    "requirements.txt": "4682b7c8f78a6f73f0d725832e5555329fc5cd3ca70189756b85e28d895dd307"
+  }
+}

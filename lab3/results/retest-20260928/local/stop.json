@@ -1,0 +1,9 @@
+{
+  "label": "local-read-c16",
+  "reasons": [
+    "error rate > 10%"
+  ],
+  "skipped_concurrencies": [
+    32
+  ]
+}

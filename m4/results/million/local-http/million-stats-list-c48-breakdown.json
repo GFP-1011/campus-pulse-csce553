@@ -1,0 +1,23 @@
+{
+  "label": "million-stats-list-c48-breakdown",
+  "scale": "million",
+  "schema": "m4_million_20261014",
+  "kind": "stats-list",
+  "tables": 3,
+  "result_count": 20,
+  "concurrency": 48,
+  "start_utc": "2026-10-14T17:41:54.101169+00:00",
+  "duration_s": 60.08720228262246,
+  "warmup_s": 10,
+  "measurement_target_s": 60,
+  "attempts": 288,
+  "successes": 0,
+  "rps_success": 0.0,
+  "mean_ms": 10012.092040835543,
+  "p50_ms": 10012.108060531318,
+  "p95_ms": 10017.166920239106,
+  "p99_ms": 10019.092710241675,
+  "error_rate": 1.0,
+  "mean_response_bytes": 0.0,
+  "stop": true
+}

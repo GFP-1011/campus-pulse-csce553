@@ -1,0 +1,4 @@
+utc,worker,path,latency_ms,status,response_bytes,result_count,error
+2026-09-28T17:12:30.842935+00:00,0,/api/scaling/post-stats?limit=20&before=500,383.0804261378944,200,7032,20,
+2026-09-28T17:12:31.226056+00:00,0,/api/scaling/post-stats?limit=20&before=1001,379.794720094651,200,7039,20,
+2026-09-28T17:12:31.605885+00:00,0,/api/scaling/post-stats?limit=20&before=500,383.9414971880615,200,7032,20,

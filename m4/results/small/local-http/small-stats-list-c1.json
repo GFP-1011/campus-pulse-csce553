@@ -1,0 +1,23 @@
+{
+  "label": "small-stats-list-c1",
+  "scale": "small",
+  "schema": "m4_small_20260928",
+  "kind": "stats-list",
+  "tables": 3,
+  "result_count": 20,
+  "concurrency": 1,
+  "start_utc": "2026-09-28T17:41:11.830594+00:00",
+  "duration_s": 60.13261024001986,
+  "warmup_s": 10,
+  "measurement_target_s": 60,
+  "attempts": 158,
+  "successes": 158,
+  "rps_success": 2.627526052325711,
+  "mean_ms": 380.5436454772289,
+  "p50_ms": 380.1904309075326,
+  "p95_ms": 384.28688880521804,
+  "p99_ms": 384.77523523848504,
+  "error_rate": 0.0,
+  "mean_response_bytes": 7043.113924050633,
+  "stop": false
+}

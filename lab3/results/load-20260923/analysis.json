@@ -1,0 +1,395 @@
+[
+  {
+    "label": "aws-read-c5",
+    "started_utc": "2026-09-23T16:54:28.264411+00:00",
+    "ended_utc": "2026-09-23T16:55:28.616436+00:00",
+    "mean_ms": 430.973,
+    "env_note": "http://3.145.34.242",
+    "concurrency": 5,
+    "duration_s": 60.352,
+    "attempts": 699,
+    "successes": 699,
+    "errors": 0,
+    "rps_success": 11.582,
+    "p50_ms": 423.81,
+    "p95_ms": 478.54,
+    "p99_ms": 509.74,
+    "max_ms": 705.57,
+    "error_rate": 0.0,
+    "exact_error_pct": 0.0,
+    "statuses": {
+      "200": 699
+    },
+    "os_samples": 60,
+    "host_cpu_pct_max": 24.242424242424242,
+    "host_cpu_pct_mean": 15.285222237160253,
+    "memory_used_mib_max": 449.15625,
+    "memory_used_mib_mean": 439.57044270833336,
+    "uvicorn_cpu_pct_one_core_max": 35.75718941094908,
+    "uvicorn_cpu_pct_one_core_mean": 27.684048559257203,
+    "uvicorn_rss_mib_max": 87.05078125,
+    "uvicorn_rss_mib_mean": 87.05078125,
+    "uvicorn_threads_max": 11,
+    "uvicorn_threads_mean": 11.0,
+    "network_in_Bps_max": 473857.41706113,
+    "network_in_Bps_mean": 396362.741964602,
+    "network_out_Bps_max": 370969.16695159994,
+    "network_out_Bps_mean": 319141.2844151883,
+    "disk_read_ops_s_max": 1.9979865889573787,
+    "disk_read_ops_s_mean": 0.03329977648262298,
+    "disk_write_ops_s_max": 29.96662652768237,
+    "disk_write_ops_s_mean": 1.2485663023765063,
+    "per_core_cpu_pct_max": [
+      23.762376237623762,
+      26.53061224489796
+    ],
+    "memory_total_mib": 1835.04296875,
+    "cloudwatch_bucket_start": "2026-09-23T16:54:00+00:00",
+    "cw_cpu_avg_points": [
+      [
+        "2026-09-23T12:54:00-04:00",
+        5.266666666666667
+      ],
+      [
+        "2026-09-23T12:55:00-04:00",
+        14.916666666666666
+      ]
+    ],
+    "cw_cpu_avg_max": 14.916666666666666,
+    "cw_cpu_max_points": [
+      [
+        "2026-09-23T12:54:00-04:00",
+        5.266666666666667
+      ],
+      [
+        "2026-09-23T12:55:00-04:00",
+        14.916666666666666
+      ]
+    ],
+    "cw_cpu_max_max": 14.916666666666666,
+    "cw_net_in_points": [
+      [
+        "2026-09-23T12:54:00-04:00",
+        9553673.0
+      ],
+      [
+        "2026-09-23T12:55:00-04:00",
+        18896751.0
+      ]
+    ],
+    "cw_net_in_max": 18896751.0,
+    "cw_net_out_points": [
+      [
+        "2026-09-23T12:54:00-04:00",
+        7542178.0
+      ],
+      [
+        "2026-09-23T12:55:00-04:00",
+        14925888.0
+      ]
+    ],
+    "cw_net_out_max": 14925888.0,
+    "cw_disk_read_points": [
+      [
+        "2026-09-23T12:54:00-04:00",
+        45.0
+      ],
+      [
+        "2026-09-23T12:55:00-04:00",
+        2.0
+      ]
+    ],
+    "cw_disk_read_max": 45.0,
+    "cw_disk_write_points": [
+      [
+        "2026-09-23T12:54:00-04:00",
+        23.0
+      ],
+      [
+        "2026-09-23T12:55:00-04:00",
+        110.0
+      ]
+    ],
+    "cw_disk_write_max": 110.0,
+    "htop_core_cpu_pct": 27.7,
+    "htop_ram_mib": 292.0,
+    "nload_in_Bps": null
+  },
+  {
+    "label": "aws-read-c50",
+    "started_utc": "2026-09-23T16:56:10.289208+00:00",
+    "ended_utc": "2026-09-23T16:57:11.867325+00:00",
+    "mean_ms": 1826.335,
+    "env_note": "http://3.145.34.242",
+    "concurrency": 50,
+    "duration_s": 61.577,
+    "attempts": 1666,
+    "successes": 1666,
+    "errors": 0,
+    "rps_success": 27.055,
+    "p50_ms": 1789.33,
+    "p95_ms": 2223.25,
+    "p99_ms": 2797.89,
+    "max_ms": 3532.68,
+    "error_rate": 0.0,
+    "exact_error_pct": 0.0,
+    "statuses": {
+      "200": 1666
+    },
+    "os_samples": 61,
+    "host_cpu_pct_max": 45.320197044334975,
+    "host_cpu_pct_mean": 35.379715765582354,
+    "memory_used_mib_max": 452.484375,
+    "memory_used_mib_mean": 451.8269723360656,
+    "uvicorn_cpu_pct_one_core_max": 82.89285211869766,
+    "uvicorn_cpu_pct_one_core_mean": 66.63439539619047,
+    "uvicorn_rss_mib_max": 97.42578125,
+    "uvicorn_rss_mib_mean": 97.15119108606558,
+    "uvicorn_threads_max": 57,
+    "uvicorn_threads_mean": 56.16393442622951,
+    "network_in_Bps_max": 1084874.1342239617,
+    "network_in_Bps_mean": 924956.984986536,
+    "network_out_Bps_max": 898627.2182781126,
+    "network_out_Bps_mean": 742511.6478393682,
+    "disk_read_ops_s_max": 0.0,
+    "disk_read_ops_s_mean": 0.0,
+    "disk_write_ops_s_max": 29.968965937204924,
+    "disk_write_ops_s_mean": 1.0971830397196347,
+    "per_core_cpu_pct_max": [
+      45.45454545454545,
+      47.524752475247524
+    ],
+    "memory_total_mib": 1835.04296875,
+    "cloudwatch_bucket_start": "2026-09-23T16:56:00+00:00",
+    "cw_cpu_avg_points": [
+      [
+        "2026-09-23T12:56:00-04:00",
+        21.4
+      ],
+      [
+        "2026-09-23T12:57:00-04:00",
+        23.878533473256375
+      ]
+    ],
+    "cw_cpu_avg_max": 23.878533473256375,
+    "cw_cpu_max_points": [
+      [
+        "2026-09-23T12:56:00-04:00",
+        21.4
+      ],
+      [
+        "2026-09-23T12:57:00-04:00",
+        23.878533473256375
+      ]
+    ],
+    "cw_cpu_max_max": 23.878533473256375,
+    "cw_net_in_points": [
+      [
+        "2026-09-23T12:56:00-04:00",
+        39396322.0
+      ],
+      [
+        "2026-09-23T12:57:00-04:00",
+        29056355.0
+      ]
+    ],
+    "cw_net_in_max": 39396322.0,
+    "cw_net_out_points": [
+      [
+        "2026-09-23T12:56:00-04:00",
+        31024525.0
+      ],
+      [
+        "2026-09-23T12:57:00-04:00",
+        22882827.0
+      ]
+    ],
+    "cw_net_out_max": 31024525.0,
+    "cw_disk_read_points": [
+      [
+        "2026-09-23T12:56:00-04:00",
+        2.0
+      ],
+      [
+        "2026-09-23T12:57:00-04:00",
+        0.0
+      ]
+    ],
+    "cw_disk_read_max": 2.0,
+    "cw_disk_write_points": [
+      [
+        "2026-09-23T12:56:00-04:00",
+        67.0
+      ],
+      [
+        "2026-09-23T12:57:00-04:00",
+        58.0
+      ]
+    ],
+    "cw_disk_write_max": 67.0,
+    "htop_core_cpu_pct": 48.5,
+    "htop_ram_mib": 295.0,
+    "nload_in_Bps": 1088841.0
+  },
+  {
+    "label": "aws-read-c250",
+    "started_utc": "2026-09-23T16:58:15.320644+00:00",
+    "ended_utc": "2026-09-23T16:59:15.455210+00:00",
+    "mean_ms": 30027.135,
+    "env_note": "http://3.145.34.242",
+    "concurrency": 250,
+    "duration_s": 60.134,
+    "attempts": 500,
+    "successes": 0,
+    "errors": 500,
+    "rps_success": 0.0,
+    "p50_ms": 30030.42,
+    "p95_ms": 30032.01,
+    "p99_ms": 30034.29,
+    "max_ms": 30035.12,
+    "error_rate": 1.0,
+    "exact_error_pct": 100.0,
+    "statuses": {
+      "0": 500
+    },
+    "os_samples": 61,
+    "host_cpu_pct_max": 26.73267326732673,
+    "host_cpu_pct_mean": 2.119188371152585,
+    "memory_used_mib_max": 474.65234375,
+    "memory_used_mib_mean": 470.51818647540983,
+    "uvicorn_cpu_pct_one_core_max": 35.962694099376534,
+    "uvicorn_cpu_pct_one_core_mean": 1.899702203709261,
+    "uvicorn_rss_mib_max": 120.11328125,
+    "uvicorn_rss_mib_mean": 115.87557633196721,
+    "uvicorn_threads_max": 53,
+    "uvicorn_threads_mean": 51.459016393442624,
+    "network_in_Bps_max": 324511.21791539784,
+    "network_in_Bps_mean": 10784.392124532213,
+    "network_out_Bps_max": 50327.12808074436,
+    "network_out_Bps_mean": 2117.8854488278434,
+    "disk_read_ops_s_max": 50.950890678291294,
+    "disk_read_ops_s_mean": 0.8352605029228081,
+    "disk_write_ops_s_max": 47.94817636444622,
+    "disk_write_ops_s_mean": 1.9159635676683089,
+    "per_core_cpu_pct_max": [
+      29.292929292929294,
+      26.262626262626263
+    ],
+    "memory_total_mib": 1835.04296875,
+    "cloudwatch_bucket_start": "2026-09-23T16:58:00+00:00",
+    "cw_cpu_avg_points": [
+      [
+        "2026-09-23T12:58:00-04:00",
+        2.684809978821685
+      ],
+      [
+        "2026-09-23T12:59:00-04:00",
+        1.5999999999999999
+      ]
+    ],
+    "cw_cpu_avg_max": 2.684809978821685,
+    "cw_cpu_max_points": [
+      [
+        "2026-09-23T12:58:00-04:00",
+        2.684809978821685
+      ],
+      [
+        "2026-09-23T12:59:00-04:00",
+        1.5999999999999999
+      ]
+    ],
+    "cw_cpu_max_max": 2.684809978821685,
+    "cw_net_in_points": [
+      [
+        "2026-09-23T12:58:00-04:00",
+        1664580.0
+      ],
+      [
+        "2026-09-23T12:59:00-04:00",
+        173253.0
+      ]
+    ],
+    "cw_net_in_max": 1664580.0,
+    "cw_net_out_points": [
+      [
+        "2026-09-23T12:58:00-04:00",
+        839888.0
+      ],
+      [
+        "2026-09-23T12:59:00-04:00",
+        70515.0
+      ]
+    ],
+    "cw_net_out_max": 839888.0,
+    "cw_disk_read_points": [
+      [
+        "2026-09-23T12:58:00-04:00",
+        51.0
+      ],
+      [
+        "2026-09-23T12:59:00-04:00",
+        0.0
+      ]
+    ],
+    "cw_disk_read_max": 51.0,
+    "cw_disk_write_points": [
+      [
+        "2026-09-23T12:58:00-04:00",
+        41.0
+      ],
+      [
+        "2026-09-23T12:59:00-04:00",
+        144.0
+      ]
+    ],
+    "cw_disk_write_max": 144.0,
+    "htop_core_cpu_pct": 48.1,
+    "htop_ram_mib": 317.0,
+    "nload_in_Bps": 120015.0
+  },
+  {
+    "label": "render-read-c5",
+    "started_utc": "2026-09-23T17:13:34.893229+00:00",
+    "ended_utc": "2026-09-23T17:14:35.491420+00:00",
+    "mean_ms": 722.272,
+    "env_note": "https://campus-pulse-csce553.onrender.com",
+    "concurrency": 5,
+    "duration_s": 60.598,
+    "attempts": 418,
+    "successes": 418,
+    "errors": 0,
+    "rps_success": 6.898,
+    "p50_ms": 702.93,
+    "p95_ms": 924.49,
+    "p99_ms": 1094.92,
+    "max_ms": 1197.97,
+    "error_rate": 0.0,
+    "exact_error_pct": 0.0,
+    "statuses": {
+      "200": 418
+    }
+  },
+  {
+    "label": "render-read-c50",
+    "started_utc": "2026-09-23T17:15:22.977975+00:00",
+    "ended_utc": "2026-09-23T17:16:29.978115+00:00",
+    "mean_ms": 8141.289,
+    "env_note": "https://campus-pulse-csce553.onrender.com",
+    "concurrency": 50,
+    "duration_s": 67.0,
+    "attempts": 392,
+    "successes": 365,
+    "errors": 27,
+    "rps_success": 5.448,
+    "p50_ms": 8496.55,
+    "p95_ms": 14203.14,
+    "p99_ms": 16054.85,
+    "max_ms": 24106.6,
+    "error_rate": 0.0689,
+    "exact_error_pct": 6.887755102040816,
+    "statuses": {
+      "200": 365,
+      "500": 27
+    }
+  }
+]

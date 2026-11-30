@@ -1,0 +1,49 @@
+SSM command status: Success
+Previous boot ID: 5b63facd-26b8-44d3-9960-5baa7909e15e
+Current boot ID and validation:
+fdd5136c-2482-44cc-bdf2-238e1b788905
+OK: PostgreSQL connection succeeded (read-only check).
+{"status":"ok","database":"ok"}{"status":"ok","database":"ok"}
+Deployment checks passed.
+enabled
+enabled
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      2048       127.0.0.1:8000      0.0.0.0:*          
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*          
+600 ubuntu
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anyio==4.15.1
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.1.0
+cffi==2.1.1
+click==8.5.0
+dnspython==2.8.0
+email-validator==2.3.0
+fastapi==0.141.1
+greenlet==3.5.6
+h11==0.16.0
+httptools==0.8.0
+idna==3.20
+psycopg==3.3.6
+psycopg-binary==3.3.6
+pwdlib==0.3.1
+pycparser==3.0
+pydantic==2.13.5
+pydantic-settings==2.15.0
+pydantic_core==2.46.5
+python-dotenv==1.2.3
+PyYAML==6.0.3
+SQLAlchemy==2.0.54
+starlette==1.6.0
+typing-inspection==0.4.4
+typing_extensions==4.16.0
+uvicorn==0.53.0
+uvloop==0.22.1
+watchfiles==1.3.0
+websockets==17.1
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       6.8G  2.9G  3.9G  42% /
+
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful

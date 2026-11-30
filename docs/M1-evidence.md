@@ -31,7 +31,7 @@ x-render-origin-server: uvicorn
 ```text
 $ curl -sS -X POST https://campus-pulse-csce553.onrender.com/api/auth/login \
     -H 'Content-Type: application/json' \
-    -d '{"email":"alice.demo@campuspulse.example","password":"CampusPulseDemo!2026"}'
+    -d '{"email":"REDACTED","password":"REDACTED"}'
 {"access_token":"REDACTED","token_type":"bearer","user":{"id":3,"email":"alice.demo@campuspulse.example","display_name":"Alice Demo"}}
 ```
 

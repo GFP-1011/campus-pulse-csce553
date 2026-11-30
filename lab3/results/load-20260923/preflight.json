@@ -1,0 +1,24 @@
+[
+  {
+    "name": "aws",
+    "base": "http://3.145.34.242",
+    "utc": "2026-09-23T16:37:53.728309+00:00",
+    "preflight_seconds": 0.5151840918697417,
+    "post_count": 100,
+    "payload_bytes": 23758,
+    "payload_sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+    "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2",
+    "server_header": "nginx/1.24.0 (Ubuntu)"
+  },
+  {
+    "name": "render",
+    "base": "https://campus-pulse-csce553.onrender.com",
+    "utc": "2026-09-23T16:37:54.104641+00:00",
+    "preflight_seconds": 0.37621382903307676,
+    "post_count": 100,
+    "payload_bytes": 23758,
+    "payload_sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+    "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2",
+    "server_header": "cloudflare"
+  }
+]

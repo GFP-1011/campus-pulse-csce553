@@ -1,0 +1,22 @@
+{
+  "CommandId": "b651cff0-8161-4d7c-8673-218ecc10eb7b",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 after-c250",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T16:59:59.952Z",
+  "ExecutionElapsedTime": "PT10.67S",
+  "ExecutionEndDateTime": "2026-09-23T17:00:09.952Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "active\nMainPID=531\nNRestarts=0\nMemoryCurrent=144261120\nCPUUsageNSec=148896592000\n{\"QueuePool limit\": 154, \"sqlalchemy.exc.TimeoutError\": 154, \"OperationalError\": 0, \"connection timeout\": 0, \"ERROR\": 154, \"500 Internal Server Error\": 1, \"200 OK\": 2803}\nsqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00 \nlast_OS_sample:\n{\"utc\":\"2026-09-23T17:00:00.443236+00:00\",\"interval_s\":1.003178047001711,\"host_cpu_pct\":37.5,\"per_core_cpu_pct\":[47.0,30.0],\"memory_used_mib\":494.23828125,\"memory_total_mib\":1835.04296875,\"uvicorn_cpu_pct_one_core\":0.0,\"uvicorn_rss_mib\":120.36328125,\"uvicorn_threads\":51,\"network_in_Bps\":8192.96238047161,\"network_out_Bps\":5442.702834575373,\"disk_read_ops_s\":0.9968320209845006,\"disk_write_ops_s\":0.9968320209845006}\nLocal health HTTP 000, 10.002255s\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

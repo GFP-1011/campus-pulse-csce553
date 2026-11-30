@@ -1,0 +1,21 @@
+{
+  "base": "http://127.0.0.1:8004",
+  "dataset_sha256": "adb70aeb94ffcfd11a38d600155685c66b12ba6321e340892c528ee39d054b34",
+  "concurrency": [
+    1
+  ],
+  "kinds": [
+    "user-one",
+    "user-list",
+    "post-one",
+    "post-list",
+    "stats-one",
+    "stats-list"
+  ],
+  "duration": 1.0,
+  "warmup": 0.0,
+  "recovery": 0.0,
+  "driver_sha256": "9ef9d15387d96da61e276ea082357f186bfc207e6316239916986acc56a875a3",
+  "seed": 553,
+  "created_utc": "2026-09-28T17:11:56.747289+00:00"
+}

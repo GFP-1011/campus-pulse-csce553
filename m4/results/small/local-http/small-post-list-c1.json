@@ -1,0 +1,23 @@
+{
+  "label": "small-post-list-c1",
+  "scale": "small",
+  "schema": "m4_small_20260928",
+  "kind": "post-list",
+  "tables": 2,
+  "result_count": 20,
+  "concurrency": 1,
+  "start_utc": "2026-09-28T17:30:37.208129+00:00",
+  "duration_s": 60.335607540328056,
+  "warmup_s": 10,
+  "measurement_target_s": 60,
+  "attempts": 159,
+  "successes": 159,
+  "rps_success": 2.6352597824381747,
+  "mean_ms": 379.42623480299267,
+  "p50_ms": 379.55934973433614,
+  "p95_ms": 382.99372997134924,
+  "p99_ms": 383.4826049488038,
+  "error_rate": 0.0,
+  "mean_response_bytes": 6735.748427672956,
+  "stop": false
+}

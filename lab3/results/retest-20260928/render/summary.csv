@@ -1,0 +1,4 @@
+label,started_utc,ended_utc,mean_ms,env_note,concurrency,duration_s,attempts,successes,errors,rps_success,p50_ms,p95_ms,p99_ms,max_ms,error_rate
+render-read-c1,2026-09-28T05:44:46.412201+00:00,2026-09-28T05:45:46.470220+00:00,204.904,https://campus-pulse-csce553.onrender.com,1,60.058,293,293,0,4.879,199.66,246.55,312.53,400.24,0.0
+render-read-c4,2026-09-28T05:46:27.173417+00:00,2026-09-28T05:47:27.663780+00:00,617.155,https://campus-pulse-csce553.onrender.com,4,60.49,391,391,0,6.464,588.72,794.6,1323.65,5612.07,0.0
+render-read-c8,2026-09-28T05:48:09.257939+00:00,2026-09-28T05:49:10.458767+00:00,1450.477,https://campus-pulse-csce553.onrender.com,8,61.201,335,252,83,4.118,1299.94,2397.89,2606.46,2901.27,0.2478

@@ -1,0 +1,19 @@
+warmup 10.0s  measure 60.0s  c=8  http://127.0.0.1:8010/api/messages
+{
+  "label": "local-read-c8",
+  "started_utc": "2026-09-28T05:34:35.853708+00:00",
+  "ended_utc": "2026-09-28T05:35:36.240320+00:00",
+  "mean_ms": 440.534,
+  "env_note": "http://127.0.0.1:8010",
+  "concurrency": 8,
+  "duration_s": 60.386,
+  "attempts": 1094,
+  "successes": 1070,
+  "errors": 24,
+  "rps_success": 17.719,
+  "p50_ms": 408.81,
+  "p95_ms": 486.29,
+  "p99_ms": 1474.6,
+  "max_ms": 1635.0,
+  "error_rate": 0.0219
+}

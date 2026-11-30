@@ -1,0 +1,23 @@
+{
+  "label": "million-popular-c1-aggregate",
+  "scale": "million",
+  "schema": "m4_million_20261014",
+  "kind": "popular",
+  "tables": 3,
+  "result_count": 20,
+  "concurrency": 1,
+  "start_utc": "2026-10-14T17:45:59.507414+00:00",
+  "duration_s": 60.99360512010753,
+  "warmup_s": 10,
+  "measurement_target_s": 60,
+  "attempts": 31,
+  "successes": 31,
+  "rps_success": 0.5082500032414111,
+  "mean_ms": 1967.5057049720517,
+  "p50_ms": 1876.1011511087418,
+  "p95_ms": 2477.505008690059,
+  "p99_ms": 2956.4755062572654,
+  "error_rate": 0.0,
+  "mean_response_bytes": 7249.0,
+  "stop": false
+}

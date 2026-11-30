@@ -51,7 +51,13 @@ def register(payload: UserCreate, db: DbSession = Depends(get_db)):
         password_hash=password_hash.hash(payload.password),
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if db.scalar(select(User).where(User.email == email)):
+            raise HTTPException(status_code=409, detail="An account with that email already exists")
+        raise
     db.refresh(user)
     token = create_session(db, user)
     return TokenOut(access_token=token, user=UserOut.model_validate(user))
@@ -181,8 +187,13 @@ def like_post(
     existing = db.scalar(select(Like).where(Like.post_id == post_id, Like.user_id == current_user.id))
     if existing is None:
         db.add(Like(post_id=post_id, user_id=current_user.id))
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            # Another request may have inserted the same like after our read.
+            if db.scalar(select(Like).where(Like.post_id == post_id, Like.user_id == current_user.id)) is None:
+                raise
     statement = select(Post).options(joinedload(Post.author), joinedload(Post.likes)).where(Post.id == post_id)
     post = db.execute(statement).unique().scalar_one()
     return post_to_schema(post, current_user.id)
-

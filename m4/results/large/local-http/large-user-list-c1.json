@@ -1,0 +1,23 @@
+{
+  "label": "large-user-list-c1",
+  "scale": "large",
+  "schema": "m4_large_20260928",
+  "kind": "user-list",
+  "tables": 1,
+  "result_count": 20,
+  "concurrency": 1,
+  "start_utc": "2026-10-05T16:44:43.244128+00:00",
+  "duration_s": 60.06705334596336,
+  "warmup_s": 10,
+  "measurement_target_s": 60,
+  "attempts": 144,
+  "successes": 144,
+  "rps_success": 2.397320860249542,
+  "mean_ms": 417.0924275143382,
+  "p50_ms": 416.5535173378885,
+  "p95_ms": 420.2231066301465,
+  "p99_ms": 430.6938292598352,
+  "error_rate": 0.0,
+  "mean_response_bytes": 1653.7777777777778,
+  "stop": false
+}

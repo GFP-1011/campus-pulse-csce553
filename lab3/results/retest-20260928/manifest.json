@@ -1,0 +1,144 @@
+{
+  "started_utc": "2026-09-28T05:30:57.969069+00:00",
+  "concurrencies": [
+    1,
+    4,
+    8,
+    16,
+    32
+  ],
+  "warmup_s": 10,
+  "measurement_s": 60,
+  "rest_s": 30,
+  "timeout_s": 30,
+  "path": "/api/messages",
+  "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:09:02) [GCC 11.2.0]",
+  "platform": "Linux-6.8.0-55-generic-x86_64-with-glibc2.39",
+  "local_logical_cpus": 32,
+  "local_database": {
+    "driver": "postgresql+psycopg",
+    "port": 5432,
+    "pooler": true
+  },
+  "driver_sha256": "850bb275dfc923dd532525df292a460cd979f2564f2697c4847bdcb4f6735b59",
+  "local_app_sha256": {
+    "app/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "app/api.py": "3a0628e57a210496cff2fe00c8ddb68644df013dbd66337d4a36ecd98cd7efdf",
+    "app/auth.py": "3bbfb55f42ea9eadc2552140b826bd386ca8e02cadaea38aba8d1be59e3eee69",
+    "app/check_db.py": "706bcf538e140663fa59ec0cd97d7060a024c6ce5e9c18fbe0aeb475fb58e6ec",
+    "app/config.py": "de1539a85064e9e008f8434bb87fe5ff88b03d20e4b3ced0053e84a69ebba183",
+    "app/database.py": "66f0c4de38cb7370a866133955f49921a49355f7ca81a7ca68ea495b5dda170e",
+    "app/main.py": "ca8f913b2173d60641ffb3ed20e8dc0679de9fcfdae4602475da8c4555ef2083",
+    "app/models.py": "4f0a74fbf3b3e04cb48efc2efb4f370c970d14111d5d0bff969ea0e015aa5039",
+    "app/schemas.py": "16711b027bd7d265ba98742a26f3451b1b60fab916babeca853e33c12c7bfd53",
+    "app/seed.py": "f3418201e8a508d04ec9f0484f33919a4791be58712941e161caff2525dcd515"
+  },
+  "targets": {
+    "local": {
+      "base": "http://127.0.0.1:8010",
+      "preflight": {
+        "utc": "2026-09-28T05:31:02.503390+00:00",
+        "rows": 100,
+        "bytes": 23758,
+        "sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+        "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2"
+      },
+      "runner_exit_code": 0,
+      "after": {
+        "utc": "2026-09-28T05:37:18.975841+00:00",
+        "rows": 100,
+        "bytes": 23758,
+        "sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+        "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2"
+      },
+      "payload_unchanged": true,
+      "stop": {
+        "label": "local-read-c16",
+        "reasons": [
+          "error rate > 10%"
+        ],
+        "skipped_concurrencies": [
+          32
+        ]
+      },
+      "health_after": 200
+    },
+    "aws": {
+      "base": "http://3.145.34.242",
+      "preflight": {
+        "utc": "2026-09-28T05:31:03.094554+00:00",
+        "rows": 100,
+        "bytes": 23758,
+        "sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+        "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2"
+      },
+      "runner_exit_code": 0,
+      "after": {
+        "utc": "2026-09-28T05:44:05.156655+00:00",
+        "rows": 100,
+        "bytes": 23758,
+        "sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+        "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2"
+      },
+      "payload_unchanged": true,
+      "stop": {
+        "label": "aws-read-c16",
+        "reasons": [
+          "error rate > 10%"
+        ],
+        "skipped_concurrencies": [
+          32
+        ]
+      },
+      "health_after": 200
+    },
+    "render": {
+      "base": "https://campus-pulse-csce553.onrender.com",
+      "preflight": {
+        "utc": "2026-09-28T05:31:03.760716+00:00",
+        "rows": 100,
+        "bytes": 23758,
+        "sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+        "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2"
+      },
+      "runner_exit_code": 0,
+      "after": {
+        "utc": "2026-09-28T05:49:10.655292+00:00",
+        "rows": 100,
+        "bytes": 23758,
+        "sha256": "47a6e123e71e28434f085d64e7e809977985b28895e11e8f99228fde4449700d",
+        "post_ids_sha256": "e30cd63c9eb55abb73c0fcf5db2ef03bd993881033fc4971f8d15890237a16f2"
+      },
+      "payload_unchanged": true,
+      "stop": {
+        "label": "render-read-c8",
+        "reasons": [
+          "error rate > 10%"
+        ],
+        "skipped_concurrencies": [
+          16,
+          32
+        ]
+      },
+      "health_after": 200
+    }
+  },
+  "local_vs_archived_aws_release": {
+    "compared_files": [
+      "app/__init__.py",
+      "app/api.py",
+      "app/auth.py",
+      "app/check_db.py",
+      "app/config.py",
+      "app/database.py",
+      "app/main.py",
+      "app/models.py",
+      "app/schemas.py",
+      "app/seed.py"
+    ],
+    "mismatches": [],
+    "note": "Matches the saved deployment package; live remote source not inspected."
+  },
+  "finished_utc": "2026-09-28T05:49:10.781580+00:00",
+  "test_session_logged_out": true
+}

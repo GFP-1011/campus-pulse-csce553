@@ -1,0 +1,8 @@
+{
+  "start_utc": "2026-09-23T16:53:56.310279+00:00",
+  "monitoring_before": "disabled",
+  "instance_id": "i-0890ea882b0d73626",
+  "volume_id": "vol-0d2555cd7a839d6e4",
+  "ip": "3.145.34.242",
+  "monitoring_restored_utc": "2026-09-23T17:15:18.304522+00:00"
+}

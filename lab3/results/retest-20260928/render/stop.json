@@ -1,0 +1,10 @@
+{
+  "label": "render-read-c8",
+  "reasons": [
+    "error rate > 10%"
+  ],
+  "skipped_concurrencies": [
+    16,
+    32
+  ]
+}

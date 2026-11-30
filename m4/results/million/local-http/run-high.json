@@ -1,0 +1,17 @@
+{
+  "base": "http://127.0.0.1:8004",
+  "dataset_sha256": "4f98832eb2eae2b31b0820c7c04093a7b69ea5042e3b916a53a50694f607b0e2",
+  "concurrency": [
+    16,
+    32
+  ],
+  "kinds": [
+    "stats-list"
+  ],
+  "duration": 60,
+  "warmup": 10,
+  "recovery": 30,
+  "driver_sha256": "b73cef054e44a5d57012b40062a5ea3bc6d1e4121bfb7cc1103c9a6b9c75013b",
+  "seed": 553,
+  "created_utc": "2026-10-14T17:35:03.976299+00:00"
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Campus Pulse FastAPI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/var/www/myapp
+EnvironmentFile=/var/www/myapp/.env
+ExecStart=/var/www/myapp/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

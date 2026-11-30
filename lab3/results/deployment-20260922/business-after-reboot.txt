@@ -1,0 +1,6 @@
+PASS GET /health: 200
+PASS GET /ready: 200
+PASS GET /api/messages: 200
+PASS post, edit, like and session persisted after reboot
+PASS POST /api/auth/logout: 200
+PASS GET /api/messages: 401

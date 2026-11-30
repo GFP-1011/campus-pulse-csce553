@@ -1,0 +1,22 @@
+{
+  "CommandId": "cbeaf316-412a-4ba8-92a2-2fd8df4c176e",
+  "InstanceId": "i-0890ea882b0d73626",
+  "Comment": "Lab3 telemetry-status",
+  "DocumentName": "AWS-RunShellScript",
+  "DocumentVersion": "$DEFAULT",
+  "PluginName": "aws:runShellScript",
+  "ResponseCode": 0,
+  "ExecutionStartDateTime": "2026-09-23T16:54:36.262Z",
+  "ExecutionElapsedTime": "PT0.151S",
+  "ExecutionEndDateTime": "2026-09-23T16:54:36.262Z",
+  "Status": "Success",
+  "StatusDetails": "Success",
+  "StandardOutputContent": "active\nactive\ninactive\n37 /var/tmp/lab3-load-20260923/os.jsonl\n-rw-r--r-- 1 root root 12K Sep 23 16:54 /var/tmp/lab3-load-20260923/htop.ansi\n-rw-r--r-- 1 root root 257 Sep 23 16:53 /var/tmp/lab3-load-20260923/nload.ansi\nAnyIO default thread tokens: 40\n",
+  "StandardOutputUrl": "",
+  "StandardErrorContent": "",
+  "StandardErrorUrl": "",
+  "CloudWatchOutputConfig": {
+    "CloudWatchLogGroupName": "",
+    "CloudWatchOutputEnabled": false
+  }
+}

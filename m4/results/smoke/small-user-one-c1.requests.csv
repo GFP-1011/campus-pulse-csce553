@@ -1,0 +1,4 @@
+utc,worker,path,latency_ms,status,response_bytes,result_count,error
+2026-09-28T17:12:04.788660+00:00,0,/api/scaling/users/62,381.05638418346643,200,81,1,
+2026-09-28T17:12:05.169770+00:00,0,/api/scaling/users/1,384.0607791207731,200,80,1,
+2026-09-28T17:12:05.553880+00:00,0,/api/scaling/users/66,380.70468278601766,200,81,1,

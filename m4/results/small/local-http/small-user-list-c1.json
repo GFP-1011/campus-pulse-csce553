@@ -1,0 +1,23 @@
+{
+  "label": "small-user-list-c1",
+  "scale": "small",
+  "schema": "m4_small_20260928",
+  "kind": "user-list",
+  "tables": 1,
+  "result_count": 20,
+  "concurrency": 1,
+  "start_utc": "2026-09-28T17:20:03.952119+00:00",
+  "duration_s": 60.28538479702547,
+  "warmup_s": 10,
+  "measurement_target_s": 60,
+  "attempts": 159,
+  "successes": 159,
+  "rps_success": 2.6374551731789757,
+  "mean_ms": 379.112677953247,
+  "p50_ms": 378.5413419827819,
+  "p95_ms": 382.5168002396822,
+  "p99_ms": 383.05789517238736,
+  "error_rate": 0.0,
+  "mean_response_bytes": 1636.0754716981132,
+  "stop": false
+}
